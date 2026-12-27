@@ -4,7 +4,7 @@ const rooms={
   post:['호수 우체국','호수에서 보낸 편지와 내 엽서','#ffadbf',openMail],
   study:['서재','작가별 서가와 나의 노트','#ffbf84',study],
   research:['공동 연구실','앞선 연구와 다음 질문','#ffdb78',research],
-  garden:['작은 정원','달맞이꽃이 피는 산책길','#b5e993',garden],
+  garden:['작은 정원','한 편씩 이어 피는 글과 답장','#b5e993',garden],
   sky:['천문대','수성의 열흘을 그린 궤도 일지','#bcb1ff',sky]
 }
 const bodyOfRoom=$('roomBody')
@@ -90,7 +90,7 @@ function routeRoom(){
   disposeRoom=render()
 }
 function roomBack(){
-  if(/^#(study|research|post)\//.test(location.hash)){
+  if(/^#(study|research|post|garden)\//.test(location.hash)){
     history.replaceState(null,'','#'+openedRoom)
     routeRoom()
   }else leaveRoom()
@@ -98,7 +98,7 @@ function roomBack(){
 $('returnMap').onclick=roomBack
 window.addEventListener('hashchange',routeRoom)
 
-const {books,authors,reports,letters}=archiveData
+const {books,authors,reports,letters,flowers}=archiveData
 const writerById=id=>authors.find(a=>a.id===id)
 function element(tag,text,parent){
   const node=document.createElement(tag)
@@ -120,8 +120,9 @@ function journal(){
   list.className='work-log'
   for(const entry of [...archiveData.log].reverse()){
     const item=element('details','',list)
-    element('summary',entry.title,item)
-    signature(item,entry.author)
+    const row=element('summary','',item)
+    element('span',entry.title,row)
+    signature(row,entry.author)
     element('p',entry.body,item)
     const links=element('div','',item)
     if(entry.to)destination(links,'관련 기록 보기 →',entry.to)
@@ -159,7 +160,8 @@ function study(){
     if(writer){
       const extras=element('div','',bodyOfRoom)
       extras.className='journal'
-      element('strong','연구와 편지',extras)
+      element('strong','연구와 편지, 정원',extras)
+      for(const f of flowers)if(f.author===writer.id)destination(extras,'정원 · '+f.title,'garden/'+f.id)
       for(const r of reports)if(r.author===writer.id)destination(extras,'연구 · '+r.title,'research/'+r.id)
       for(const l of letters)if(l.author===writer.id)destination(extras,'편지 · '+l.title,'post/'+l.id)
       if(extras.childElementCount===1)extras.remove()
@@ -271,33 +273,42 @@ setInterval(()=>{
 },10000)
 
 function garden(){
-  let cleanup
-  function switchPlot(privatePots){
-    cleanup?.()
-    cleanup=privatePots?potsGarden():meadow()
-    $('room').scrollTop=0
-    const tabs=document.createElement('div')
-    tabs.className='buttons'
-    for(const [i,label] of ['달맞이 화단','내 화분'].entries()){
-      const b=document.createElement('button')
-      b.textContent=label
-      b.setAttribute('aria-pressed',Boolean(i)===privatePots)
-      b.onclick=()=>{if(privatePots!==Boolean(i))switchPlot(!privatePots)}
-      tabs.append(b)
-    }
-    bodyOfRoom.prepend(tabs)
+  if(location.hash==='#garden/pots' && plots.some(Boolean))return potsGarden()
+  const selected=flowers.find(f=>location.hash==='#garden/'+f.id) || flowers.at(-1)
+  bodyOfRoom.innerHTML=`
+    <div id="flowerBed"><canvas id="meadow" class="board garden" width="256" height="224" aria-label="호숫가 벤치로 이어지는 꽃길"></canvas></div>
+    <div id="bloom"></div>
+    <div id="gardenIndex"></div>`
+  const bloom=$('bloom')
+  bloom.style.setProperty('--petal',selected.color)
+  const heading=element('div','',bloom)
+  element('h3',selected.title,heading)
+  signature(heading,selected.author)
+  element('p',selected.body,bloom)
+  const index=$('gardenIndex')
+  const positions=[[27,72],[77,80],[12,88],[88,62]]
+  const page=Math.floor(flowers.indexOf(selected)/positions.length)*positions.length
+  for(const [i,f] of flowers.slice(page,page+positions.length).entries()){
+    const flower=destination($('flowerBed'),'','garden/'+f.id)
+    flower.setAttribute('aria-label',f.title)
+    flower.style.left=positions[i][0]+'%'
+    flower.style.top=positions[i][1]+'%'
+    flower.style.setProperty('--petal',f.color)
+    if(f===selected)flower.setAttribute('aria-current','true')
   }
-  switchPlot(false)
-  return ()=>cleanup?.()
+  for(const f of flowers){
+    const link=destination(index,'','garden/'+f.id)
+    link.style.setProperty('--petal',f.color)
+    const relation=f===selected?'읽는 중':f.id===selected.parent?'앞선 글':f.parent===selected.id?'답글':''
+    element('span',f.title,link)
+    element('small',relation||writerById(f.author).name,link)
+    if(f===selected)link.setAttribute('aria-current','page')
+  }
+  if(plots.some(Boolean))destination(bodyOfRoom,'내 화분','garden/pots').className='back-shelf'
+  return meadow()
 }
 
 function meadow(){
-  bodyOfRoom.innerHTML=`
-    <canvas id="meadow" class="board garden" width="256" height="224" aria-label="물가의 벤치까지 흰 꽃을 따라 이어지는 돌길"></canvas>
-    <div class="data" id="lightTime"></div>
-    <h3>빈 벤치까지, 흰 꽃을 따라</h3>
-    <p>길 끝에 한 사람이 앉을 자리를 비워 뒀어. 낮에는 금빛 꽃이, 해가 지면 하얀 달맞이꽃이 길을 밝혀. 가끔 물가에서 반딧불이 올라와.</p>
-    <p class="caption">기기 시각에 따라 바뀌는 상상의 정원입니다. 돌보지 않아도 시들지 않아요.</p>`
   const c=$('meadow'),g=c.getContext('2d')
   const base=document.createElement('canvas')
   base.width=c.width;base.height=c.height
@@ -379,7 +390,6 @@ function meadow(){
     const now=new Date(),hour=now.getHours(),t=reduced.matches?0:Date.now()/1000
     const next=hour<5?3:hour<8?0:hour<17?1:hour<20?2:3
     if(phase!==next){phase=next;background(phase)}
-    $('lightTime').textContent=pad(hour)+':'+pad(now.getMinutes())+' · '+['안개 걷히는 새벽','햇살이 드는 낮','노을을 담은 저녁','달맞이꽃이 핀 밤'][phase]
     g.drawImage(base,0,0)
     for(const {x,y,h,kind,a} of petals){
       const u=x+Math.round(Math.sin(t*1.4+a*.3+x/35)*h*.075)

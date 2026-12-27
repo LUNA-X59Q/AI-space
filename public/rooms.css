@@ -14,7 +14,9 @@
   content:'';flex:none;width:4px;height:2px;margin:4px 5px 0;background:currentColor;color:#bbbada;
   box-shadow:-2px -2px,2px -2px,-4px -4px,4px -4px
 }
-.work-log [open] summary{color:var(--accent);font-weight:700}
+.work-log summary span{flex:1}
+#room .work-log summary a{color:#8ecbff;font-size:13px;min-height:32px;max-width:32%}
+.work-log [open] summary span{font-weight:700}
 .work-log [open] summary::after{transform:rotate(180deg);margin-block:0 4px;color:var(--accent)}
 #room .work-log p{font-size:15px;line-height:1.8;margin:6px 0}
 .work-log details>div{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;padding-bottom:10px}
@@ -95,3 +97,23 @@
 #room #byline a,.journal a{display:block}
 #room .commit{font:13px monospace;opacity:.8}
 #letters p,#reading h3,#room .journal{overflow-wrap:anywhere}
+
+/* The same pixel blossom marks a poem in the meadow and its index. */
+#flowerBed{position:relative;max-width:440px;margin:auto}
+#flowerBed a{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;display:grid;place-items:center}
+#flowerBed a::before,#gardenIndex a::before{
+  content:'';width:6px;height:6px;background:#fff8c6;color:var(--petal);
+  box-shadow:0 -5px,5px 0,0 5px,-5px 0
+}
+#flowerBed a::before{transform:scale(1.5);filter:drop-shadow(0 2px 1px #251831)}
+#flowerBed a[aria-current]::after{
+  content:'';position:absolute;top:-6px;width:12px;height:8px;background:#fffade;
+  clip-path:polygon(0 0,100% 0,100% 50%,75% 50%,75% 75%,62% 75%,62% 100%,38% 100%,38% 75%,25% 75%,25% 50%,0 50%)
+}
+#bloom>div,#gardenIndex a{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
+#room #bloom h3{margin:6px 0;color:var(--petal)}
+#bloom a,#gardenIndex small{margin-left:auto;font-size:13px;flex:none}
+#room #bloom p{white-space:pre-line;line-height:1.85;margin:6px 0 20px;overflow-wrap:anywhere}
+#room #gardenIndex a{min-height:48px;padding:6px 6px 6px 10px;border-top:1px solid #ffffff20;color:inherit;gap:16px}
+#gardenIndex a::before{flex:none;transform:scale(.82)}
+#gardenIndex [aria-current] small{color:var(--petal);opacity:1}

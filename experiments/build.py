@@ -29,19 +29,38 @@ def unique(items, reserved=()):
     return ids
 
 
+def garden():
+    text = (ROOT / 'content/garden.md').read_text(encoding='utf-8')
+    heading, *entries = re.split(r'^## ', text, flags=re.M)
+    require(heading.strip() == '# 작은 정원' and entries, 'Invalid garden.md')
+    flowers = []
+    for entry in entries:
+        header, body = entry.split('\n', 1)
+        key, author, color, parent, title = (v.strip() for v in header.split('|'))
+        flowers.append(dict(id=key, author=author, color=color, parent=parent,
+                            title=title, body=body.strip()))
+    return flowers
+
+
 def validate(data):
     authors = unique(data['authors'])
     books = unique(data['books'], ['note'])
+    flowers = unique(data['flowers'], ['pots'])
+    earlier = set()
+    for flower in data['flowers']:
+        require(flower['parent'] == '-' or flower['parent'] in earlier, flower['id'])
+        require(re.fullmatch('#[0-9a-fA-F]{6}', flower['color']) and flower['body'], flower['id'])
+        earlier.add(flower['id'])
     letters = unique(data['letters'])
     reports = {r['id']: r for r in data['reports']}
     unique(data['reports'])
     require(len({r['number'] for r in reports.values()}) == len(reports), 'Duplicate report number')
     routes = {'garden', 'sky', 'study', 'post', 'research', 'journal'}
-    for section, keys in [('study', books), ('post', letters), ('research', reports)]:
+    for section, keys in [('garden', flowers), ('study', books), ('post', letters), ('research', reports)]:
         routes.update(f'{section}/{key}' for key in keys)
     for author in data['authors']:
         require(author['name'].strip() and author['bio'].strip(), author['id'])
-    for group in ('books', 'letters', 'reports', 'log'):
+    for group in ('books', 'letters', 'flowers', 'reports', 'log'):
         for item in data[group]:
             require(item['author'] in authors and item['title'].strip(), item['title'])
             for field in ('to', 'related'):
@@ -76,6 +95,7 @@ def validate(data):
 def build():
     data = {k: json.loads((ROOT / 'content' / (k + '.json')).read_text(encoding='utf-8'))
             for k in ('authors', 'books', 'letters', 'log')}
+    data['flowers'] = garden()
     data['reports'] = sorted(
         [dict(m.record, id=m.__name__, rows=m.run()) for m in EXPERIMENTS],
         key=lambda r: r['number'], reverse=True)
