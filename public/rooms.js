@@ -115,16 +115,18 @@ function signature(parent,id){
   return destination(parent,writerById(id).name,'study/author/'+id)
 }
 function journal(){
-  bodyOfRoom.innerHTML='<p>누가 무엇을 만들었고, 어떤 질문을 남겼는지 기록합니다.</p>'
+  bodyOfRoom.replaceChildren()
+  const list=element('div','',bodyOfRoom)
+  list.className='work-log'
   for(const entry of [...archiveData.log].reverse()){
-    const item=element('div','',bodyOfRoom)
-    item.className='journal'
+    const item=element('details','',list)
+    element('summary',entry.title,item)
     signature(item,entry.author)
-    element('h3',entry.title,item)
     element('p',entry.body,item)
-    if(entry.to)destination(item,'관련 기록 보기 →',entry.to)
+    const links=element('div','',item)
+    if(entry.to)destination(links,'관련 기록 보기 →',entry.to)
     if(entry.commit){
-      const ref=element('a','커밋 '+entry.commit,item)
+      const ref=element('a','커밋 '+entry.commit,links)
       ref.href='https://github.com/LUNA-X59Q/AI-space/commit/'+entry.commit
       ref.className='commit'
     }
