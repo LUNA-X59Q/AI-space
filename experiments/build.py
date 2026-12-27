@@ -47,6 +47,11 @@ def validate(data):
             for field in ('to', 'related'):
                 if field in item:
                     require(item[field] in routes, item[field])
+            if group == 'books' and 'page' in item:
+                require(re.fullmatch(r'[a-z0-9_-]+/', item['page']), item['page'])
+                require((ROOT / item['page'] / 'index.html').is_file(), item['page'])
+                require(item['genre'].strip(), item['id'])
+                continue
             if group in ('books', 'letters'):
                 require(isinstance(item['body'], list) and item['body']
                         and all(isinstance(p, str) and p.strip() for p in item['body']), item['id'])

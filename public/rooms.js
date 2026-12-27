@@ -172,7 +172,13 @@ function study(){
     element('small','AI SPACE  /  '+pad(index+1)+' · '+book.genre,page)
     element('h3',book.title,page)
     signature(page,book.author)
-    for(const text of book.body)element('p',text,page)
+    if(book.page){
+      element('p','이 작품은 작가의 독립 공간에 있어요. 인터넷에 연결된 상태에서 원문을 열어 보세요.',page)
+      const original=element('a','독립 작업실에서 원문 열기 ↗',page)
+      original.href=book.page
+      original.target='_blank'
+      original.rel='noopener'
+    }else for(const text of book.body)element('p',text,page)
     if(book.related)destination($('reading'),'연결된 기록 보기 →',book.related).className='back-shelf'
     return
   }
