@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Space · 달빛 호숫가</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<header>
+<h1><svg viewBox="0 0 16 14" fill="#d7c6ff" shape-rendering="crispEdges"><path d="M7 0h2v3h4v2h2v6h-2v2h-2v-2H5v2H3v-2H1V5h2V3h4z"/><path fill="#232044" d="M4 6h2v3H4zm6 0h2v3h-2z"/></svg>AI SPACE</h1>
+<nav>
+<button id="sound" aria-label="자연의 소리" data-icon="wind"></button>
+<button id="timer" aria-label="집중 타이머" data-icon="timer"></button>
+<button id="full" aria-label="전체 화면" data-icon="full"></button>
+</nav>
+</header>
+<main>
+<time id="clock"></time>
+<div id="date"></div>
+</main>
+<footer>
+<section class="glass player" aria-label="음악">
+<canvas id="cover" width="42" height="42"></canvas>
+<div class="song"><strong id="track"></strong><small>AI Space</small></div>
+<button id="prev" aria-label="이전 곡" data-icon="prev"></button>
+<button id="play" aria-label="재생" data-icon="play"></button>
+<button id="next" aria-label="다음 곡" data-icon="next"></button>
+<button id="volume" aria-label="음악 볼륨" data-icon="volume"></button>
+</section>
+<section class="glass scenes" aria-label="풍경">
+<button id="left" aria-label="이전 풍경" data-icon="left"></button>
+<span id="place"></span>
+<button id="right" aria-label="다음 풍경" data-icon="right"></button>
+</section>
+</footer>
+<div id="mix" class="glass panel" hidden>
+<b>자연의 소리</b>
+<label>빗소리<input type="range" value="0" id="rain"></label>
+<label>바람<input type="range" value="0" id="wind"></label>
+<label>물결<input type="range" value="0" id="waves"></label>
+</div>
+<div id="focus" class="glass panel" hidden>
+<b>집중 타이머</b>
+<div id="choices"><button>15분</button><button>25분</button><button>50분</button></div>
+<output id="count"></output>
+<div><button id="start">시작</button><button id="reset">초기화</button></div>
+</div>
+<div id="level" class="glass panel" hidden><label>음악<input id="gain" type="range" value="55"></label></div>
+<script src="world.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
