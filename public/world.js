@@ -88,10 +88,10 @@ function cabin(x,y){
   box(-27,-2,55,3,'#13132b')
   g.restore()
 }
-function landscape(){
+function landscape(postcard=false){
   seed=518+scene*547
-  H=max(270,Math.round(innerHeight/3.4))
-  W=Math.round(H*innerWidth/innerHeight)
+  H=postcard===true?270:max(270,Math.round(innerHeight/3.4))
+  W=postcard===true?480:Math.round(H*innerWidth/innerHeight)
   canvas.width=still.width=W;canvas.height=still.height=H
   water=floor(H*.705);moon=floor(W*.777)
   let my=floor(H*(W<H?.185:.267)),r=floor(min(W*.061,H*.067))

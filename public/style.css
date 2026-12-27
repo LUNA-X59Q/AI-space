@@ -66,3 +66,32 @@ footer{flex-direction:column-reverse;align-items:center;gap:12px}
 @media(prefers-reduced-motion:no-preference){#refresh:disabled svg{animation:spin 1s linear infinite}}
 @media(max-width:380px){nav{gap:3px}nav button{width:34px;height:34px}h1{letter-spacing:1px;gap:4px;font-size:14px}}
 @media(max-width:330px){header{left:10px;right:10px}nav button{width:32px;height:32px}h1 svg{width:23px}}
+
+.lake-tools,.mail-head,.mail-actions,.mail-tabs{display:flex;align-items:center;gap:10px}
+#post{width:auto;height:50px;padding:0 17px;gap:9px;border-radius:30px;font-size:14px;font-weight:600}
+#post:hover{background:#413960}
+#mail{width:min(420px,94vw);max-height:92dvh;border:1px solid #ffffff36;border-radius:24px;background:#171931;color:#fff9f4;padding:20px;overscroll-behavior:contain}
+#mail::backdrop{background:#07091c99;backdrop-filter:blur(6px)}
+.mail-head{justify-content:space-between}
+.mail-head h2{font-size:19px;margin:0}
+#dismiss{font-size:26px}
+.mail-tabs{margin:10px 0 16px;background:#0c0f24;padding:4px;border-radius:14px}
+.mail-tabs button,.mail-actions button{width:auto;flex:1;border-radius:10px;font-size:14px}
+.mail-tabs [aria-pressed=true]{background:#383759}
+#card,.saved canvas{display:block;width:100%;border-radius:6px}
+#message{display:block;width:100%;margin:12px 0;padding:11px;background:#10132a;border:1px solid #ffffff29;border-radius:10px;resize:vertical;font:16px/1.5 sans-serif;color:white}
+.mail-actions button{background:#ffffff13}
+.mail-actions #keep,.mail-actions .visit{background:#d4bdff;color:#201630;font-weight:bold}
+.mail-actions button:hover{filter:brightness(1.18)}
+.mail-actions button:disabled{opacity:.48}
+#mailNote{font-size:13px;color:#ccc6e8;margin:13px 0 0;line-height:1.5;text-align:center;word-break:keep-all}
+.saved+.saved{border-top:1px solid #ffffff30;margin-top:20px;padding-top:20px}
+.saved .mail-actions{margin-top:10px}
+.empty-mail{padding:42px 0;text-align:center;color:#ddd5ff;line-height:1.8}
+@media(max-width:760px){
+footer{flex-direction:column-reverse;align-items:center;gap:10px}
+#post{height:40px;font-size:13px;padding:0 13px}
+#level{bottom:calc(4vh + 145px)}
+}
+@media(max-height:760px){#card{max-width:40dvh;margin:auto}#mail{padding:14px}}
+#collection>.mail-actions{margin-bottom:12px}

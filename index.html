@@ -43,12 +43,26 @@
 <button id="next" aria-label="다음 곡" data-icon="next"></button>
 <button id="volume" aria-label="음악 볼륨" data-icon="volume"></button>
 </section>
+<div class="lake-tools">
+<button class="glass" id="post" aria-haspopup="dialog"><svg viewBox="0 0 20 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#d2bbff" d="M0 1h20v14H0z"/><path fill="#fff5d9" d="M0 1h20v2h-3v2h-3v2h-3v2H9V7H6V5H3V3H0z"/><path fill="#c14c80" d="M7 6h2v1h2V6h2v4h-2v2H9v-2H7z"/></svg>엽서함</button>
 <section class="glass scenes" aria-label="풍경">
 <button id="left" aria-label="이전 풍경" data-icon="left"></button>
 <span id="place"></span>
 <button id="right" aria-label="다음 풍경" data-icon="right"></button>
 </section>
+</div>
 </footer>
+<dialog id="mail" aria-labelledby="mailTitle">
+<div class="mail-head"><h2 id="mailTitle">호수 엽서함</h2><button id="dismiss" aria-label="닫기">×</button></div>
+<div class="mail-tabs"><button id="compose">엽서 쓰기</button><button id="archive">보관함</button></div>
+<div id="writer">
+<canvas id="card" width="1080" height="1080" aria-label="엽서 미리보기"></canvas>
+<textarea id="message" aria-label="엽서에 쓸 글" maxlength="100" placeholder="오늘의 나에게 한마디 남겨볼까?" rows="2"></textarea>
+<div class="mail-actions"><button id="download">PNG 저장</button><button id="keep">보관하기</button></div>
+</div>
+<div id="collection" hidden></div>
+<p id="mailNote" role="status"></p>
+</dialog>
 <div id="mix" class="glass panel" hidden>
 <b>자연의 소리</b>
 <label>빗소리<input type="range" value="0" id="rain"></label>
@@ -65,5 +79,6 @@
 <script src="public/world.js"></script>
 <script src="public/audio.js"></script>
 <script src="public/app.js"></script>
+<script src="public/post.js"></script>
 </body>
 </html>
