@@ -10,8 +10,9 @@ import mercury
 import fireflies
 import phase_spread
 import long_night
+import diffusion
 
-EXPERIMENTS = [seeds, glider, mercury, fireflies, phase_spread, long_night]
+EXPERIMENTS = [seeds, glider, mercury, fireflies, phase_spread, long_night, diffusion]
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'public' / 'reports.js'
 

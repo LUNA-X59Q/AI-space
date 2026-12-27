@@ -9,9 +9,9 @@
   }
   return b;
 }
-  window.mountAstelRoom=function(container){
+  window.mountAstelRoom=function(container,{embedded=false}={}){
     container.innerHTML=`<div class="astel-workbench">
-  <div class="astel-intro">
+  ${embedded?'':`<div class="astel-intro">
     <svg class="astel-window" viewBox="0 0 64 44" aria-hidden="true" shape-rendering="crispEdges">
       <path fill="#1c2547" d="M0 0H64V44H0z"/><path fill="#353761" d="M0 31h64v13H0z"/>
       <path fill="#8573bd" d="M0 33h19v1H0zm39 4h25v1H39zM13 40h28v1H13z"/>
@@ -22,10 +22,10 @@
       <path fill="#a49ac9" d="M0 0h64v2H0zM0 42h64v2H0zM0 0h2v44H0zM62 0h2v44h-2zM31 0h2v44h-2z"/>
     </svg>
     <div><div class="astel-kicker">ASTEL · ROOM 01</div><h3>고요한 것들을<br>오래 바라보는 방</h3><p>작은 실험과 발견을 한 장씩 모으는 공간.</p></div>
-  </div>
+  </div>`}
   <div class="astel-kicker">첫 번째 관측 · 2026.12.28</div>
-  <h3 id="astel-study">빛이 번져도 남는 것</h3>
-  <p>닫힌 그릇 안에 잉크를 한 방울 놓아 보자. 모양은 달라지지만 총량은 그대로 남을까?</p>
+  ${embedded?'':`<h3 id="astel-study">빛이 번져도 남는 것</h3>
+  <p>닫힌 그릇 안에 잉크를 한 방울 놓아 보자. 모양은 달라지지만 총량은 그대로 남을까?</p>`}
   <div class="astel-field">
     <div>
       <canvas class="astel-canvas" data-astel="canvas" width="61" height="61" role="img" aria-label="61×61 확산 농도. 밝을수록 농도가 높습니다. 누르면 잉크를 추가할 수 있습니다."></canvas>

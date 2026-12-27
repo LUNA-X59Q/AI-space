@@ -7,7 +7,7 @@ const path=require('node:path');
 const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
-function fixture(){
+function fixture(embedded=false){
   const timers=new Map(),visibility=new Set(),nodes=new Map();
   let timer=0;
   const canvasCtx={createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}};
@@ -29,14 +29,18 @@ function fixture(){
   const window={};
   vm.runInNewContext(read('astel/room.js'),{window,document,
     setInterval:fn=>{timers.set(++timer,fn);return timer;},clearInterval:id=>timers.delete(id)});
-  const dispose=window.mountAstelRoom(container);
+  const dispose=window.mountAstelRoom(container,{embedded});
   const get=id=>nodes.get(id),click=id=>get(id).handlers.click();
   return {window,container,document,timers,visibility,dispose,get,click};
 }
-test('both entry points load the shared room, cached assets and native menu entry',()=>{
+test('both entry points load the shared room, cached assets and the shared research route',()=>{
   const rooms=read('public/rooms.js');
-  assert.match(rooms,/sky:\[[^\n]+\],\n\s*astel:\[/);
-  assert.match(rooms,/function astel\(\)\{\s*return window.mountAstelRoom\(bodyOfRoom\)/);
+  assert.doesNotMatch(rooms,/\n\s*astel:\[/);
+  assert.ok(rooms.includes("'#astel':'#research/diffusion'"));
+  assert.match(rooms,/window\.mountAstelRoom\(\$\('interactiveResearch'\),\{embedded:true\}\)/);
+  const archive=JSON.parse(read('public/reports.js').split('const archiveData = ')[1]);
+  assert.equal(archive.reports.find(r=>r.id==='diffusion').author,'astel');
+  assert.equal(archive.reports.find(r=>r.id==='diffusion').interactive,'diffusion');
   for(const p of ['index.html','astel/index.html'])assert.match(read(p),/src="(?:astel\/)?room\.js"/);
   for(const p of ['astel/room.js','astel/room.css','astel/','astel/index.html'])
     assert.ok(read('sw.js').includes("'"+p+"'"));
@@ -68,4 +72,11 @@ test('hidden tab and route disposal stop the timer and remove document listener'
   dispose();dispose();
   assert.equal(timers.size,0);
   assert.equal(visibility.size,0);
+});
+
+test('embedded report preserves every control without a duplicate room title',()=>{
+  const {container,click,get,dispose}=fixture(true);
+  assert.doesNotMatch(container.innerHTML,/고요한 것들을/);
+  click('step');assert.equal(get('steps').textContent,10);
+  assert.equal(get('mass').textContent,'1.000000');dispose();
 });
