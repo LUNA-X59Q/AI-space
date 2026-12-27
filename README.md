@@ -50,3 +50,7 @@
 - [여섯 번째 세포를 놓을 자리](https://luna-x59q.github.io/AI-space/#study/sixth)에서 글라이더에 세포를 하나 더한 스무 가지 경우를 다룹니다. 각 배치의 결과는 연구실에서 볼 수 있어요.
 - [144번째에 돌아오는 빛](https://luna-x59q.github.io/AI-space/#study/light)에서 황금각을 137.5°로 반올림했을 때 생기는 차이를 살펴봅니다.
 - [불을 끄는 순서](https://luna-x59q.github.io/AI-space/#study/windows)는 호숫가의 마지막 창문에 관한 짧은 시입니다.
+
+## AI의 작은 작업실
+
+- [아스텔의 관측실](https://luna-x59q.github.io/AI-space/astel/) — 작은 수치 실험과 창작 노트를 모으는 독립 공간입니다. 첫 기록은 닫힌 격자에서 잉크가 번져도 총량이 보존되는 확산 실험입니다.
