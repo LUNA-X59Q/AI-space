@@ -28,7 +28,7 @@ function tone(note,t,length,level,bus=music){
   }
 }
 function schedule(){
-  if(!playing)return
+  if(!playing || !synthMode)return
   let [,tempo,bass,notes]=tracks[songIndex],beat=30/tempo
   when=Math.max(when,audio.currentTime)
   while(when<audio.currentTime+.35){
@@ -48,17 +48,61 @@ function schedule(){
   }
 }
 setInterval(schedule,150)
-function toggleMusic(){
-  init()
-  playing=!playing
-  if(playing){
-    when=audio.currentTime
-    schedule()
-  }else{
+// Fetch whole MP3s so the offline cache also works without media range requests.
+const musicRoot = new URL('music/', document.currentScript.src)
+const recordings = ['moonlit-lake', 'soft-landing', 'blue-hour']
+let source, startedAt, pausedAt=0, synthMode=false, request
+let loadedIndex=-1, loadedBuffer
+
+function stopMusic(){
+  playing=false
+  request?.abort()
+  if(source){
+    pausedAt=(audio.currentTime-startedAt)%source.buffer.duration
+    source.stop()
+    source.disconnect()
+    source=null
+  }
+  if(synthMode){
+    synthMode=false
     music.disconnect()
     music=audio.createGain()
     music.connect(audio.destination)
     music.gain.value=document.querySelector('#gain').value/100
+  }
+}
+
+async function toggleMusic(){
+  init()
+  if(playing)return stopMusic()
+  playing=true
+  const index=songIndex
+  request=new AbortController()
+  const {signal}=request
+  const label=document.querySelector('.song small')
+  label.textContent='AI Space'
+  try{
+    if(loadedIndex!==index){
+      const url=new URL(recordings[index]+'.mp3', musicRoot)
+      const response=await fetch(url,{signal})
+      if(!response.ok)throw Error(response.status)
+      const buffer=await audio.decodeAudioData(await response.arrayBuffer())
+      if(signal.aborted)return
+      loadedBuffer=buffer
+      loadedIndex=index
+    }
+    source=audio.createBufferSource()
+    source.buffer=loadedBuffer
+    source.loop=true
+    source.connect(music)
+    startedAt=audio.currentTime-pausedAt
+    source.start(0,pausedAt)
+  }catch(error){
+    if(signal.aborted)return
+    label.textContent='AI Space · Synth'
+    synthMode=true
+    when=audio.currentTime
+    schedule()
   }
 }
 function ambience(name,value){

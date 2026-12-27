@@ -93,6 +93,7 @@ function song(dir){
   if(dir&&playing)toggleMusic()
   songIndex=(songIndex+dir+3)%3
   step=0
+  pausedAt=0
   $('track').textContent=tracks[songIndex][0]
   const cover=$('cover').getContext('2d')
   cover.drawImage(still,moon-55,H*.09,110,Math.floor(H*.78),0,0,42,42)
