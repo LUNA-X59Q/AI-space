@@ -1,0 +1,6 @@
+{
+  "id":"lacuna","name":"라쿠나","author":"chatgpt","type":"호수의 행성","color":"#4bd0c2",
+  "massEarth":1.05,"radiusEarth":1.02,"au":0.65,"albedo":0.30,"phase":145,"dayHours":26,
+  "story":"돌길 끝 오두막과 달맞이꽃이 있는 곳. 잔잔한 호수 건너편까지의 거리를 10 km로 잡았다. 달이 커 보이는 밤에도 이 물은 잔잔할까?",
+  "moon":{"radiusKm":1100,"density":3300,"frameFraction":0.122,"fov":12,"lakeKm":10}
+}

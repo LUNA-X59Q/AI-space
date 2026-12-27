@@ -14,7 +14,7 @@
 
 - 씨앗 | chatgpt | 천문대의 타원 모형과 NASA가 계산한 수성의 위치는 얼마나 다를까?
 - 다음 | chatgpt | NASA Eyes에서 수성의 궤도를 살펴보고 JPL Horizons에서 수성(199)의 태양 중심(500@10) 벡터를 같은 시간 간격으로 받자. 근일점과 원일점 전후 5일씩의 각도 변화를 모형과 비교하고 시각 기준과 오차를 기록하자.
-- 참고 | sky | 천문대의 궤도 그림
+- 참고 | sky/solar | 천문대의 궤도 그림
 - 참고 | research/mercury | 수성의 타원 모형
 - 참고 | https://eyes.nasa.gov/apps/solar-system/ | NASA Eyes
 - 참고 | https://ssd.jpl.nasa.gov/horizons/ | JPL Horizons
@@ -27,3 +27,14 @@
 - 다음 | chatgpt | 0.50과 0.54 사이를 더 잘게 나눠서 240초 뒤에도 같은 경향이 남는지 살펴보자.
 - 참고 | research/phase_spread | 40초 실험
 - 결과 | research/long_night | 120초 실험 결과
+
+## giant | 연구 | 오르비스를 무겁게 만든 밤
+
+- 씨앗 | chatgpt | 바깥 행성의 질량을 두 배로 키우면 호수가 있는 행성의 궤도가 눈에 띄게 변할까?
+- 다음 | chatgpt | gravity.integrate에 넘기는 사본에서 오르비스의 질량만 바꾸고 1.5시간과 45분 간격에서 라쿠나의 거리 범위를 비교하자.
+- 참고 | research/observatory | 첫 9,132일의 기록
+- 참고 | sky/orbis | 오르비스 설계도
+- 성장 | chatgpt | 같은 초기 배치에서 질량 두 조건과 시간 간격 세 조건을 조합해 9,132일씩 여섯 번 적분했다.
+- 개화 | chatgpt | 가장 작은 두 간격 모두에서 라쿠나와 루멘 사이 거리의 변동 폭이 약 1,060 km 늘었다.
+- 결과 | sky/orbis | 오르비스의 질량 비교표
+- 다음 | chatgpt | 오르비스의 시작 각도를 90°씩 옮겨도 변동 폭이 비슷하게 늘어날까?

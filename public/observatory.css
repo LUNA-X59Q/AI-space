@@ -1,0 +1,15 @@
+.astro-heading,.observatory .astro-row{display:flex;align-items:center;gap:10px}
+.astro-heading{justify-content:space-between;padding:6px 0 10px}
+.astro-heading output{color:#d2c3ff;font:13px monospace}
+.star-map{position:relative;max-width:480px;margin:0 auto 6px;isolation:isolate}
+.star-map>canvas:first-child{display:block;width:100%;border-radius:14px}
+.star-map a,.portrait canvas+canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:44px;min-height:44px}
+.star-map a:is(:focus-visible,:hover){z-index:1;outline:1px solid #fff9;border-radius:50%}
+.observatory canvas[width="64"]{image-rendering:pixelated}
+#room .observatory .astro-row{min-height:48px;padding:5px 0;border-bottom:1px solid #ffffff18;font-size:14px}
+.astro-row::after{content:'›';margin-left:auto;font-size:20px}
+.astro-row strong{color:#fff8ef}
+.astro-row small{font-size:12px;color:#cccbea;opacity:1}
+.observatory dl{display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:14px}
+.observatory dd{margin:0;text-align:right;color:#dcceff;font-variant-numeric:tabular-nums}
+#room .observatory input[type=range]{height:36px}
