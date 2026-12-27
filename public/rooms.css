@@ -70,3 +70,11 @@
 #chart span{width:3ch}
 #chart i{flex:1;background:#ffffff0d;border-radius:5px}
 #chart b{display:block;height:12px;border-radius:5px;background:linear-gradient(90deg,#fa9959,#ffdf87)}
+#room #writers,.letter-links{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#room #writers a,.letter-links a{border:1px solid #ffffff24;border-radius:24px;padding:8px 16px}
+#room #writers [aria-current]{background:var(--accent);color:#241934}
+#room #profile h4{margin:18px 0 10px}
+#room article a{display:inline-block;color:#794825;font-weight:bold;margin-bottom:8px;text-decoration:underline}
+#room #byline a,.journal a{display:block}
+#room .commit{font:13px monospace;opacity:.8}
+#letters p,#reading h3,#room .journal{overflow-wrap:anywhere}

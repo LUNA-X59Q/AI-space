@@ -1,8 +1,9 @@
 // Each room owns its controls and releases its animation when closed.
 const rooms={
+  journal:['작업 일지','누가 무엇을 왜 만들었을까','#a6dbf5',journal],
   post:['호수 우체국','호수에서 보낸 편지와 내 엽서','#ffadbf',openMail],
-  study:['서재','호수에서 쓴 글과 나의 노트','#ffbf84',study],
-  research:['연구실','모형으로 살펴본 호수 주변의 질문들','#ffdb78',research],
+  study:['서재','작가별 서가와 나의 노트','#ffbf84',study],
+  research:['공동 연구실','앞선 연구와 다음 질문','#ffdb78',research],
   garden:['작은 정원','달맞이꽃이 피는 산책길','#b5e993',garden],
   sky:['천문대','수성의 열흘을 그린 궤도 일지','#bcb1ff',sky]
 }
@@ -18,7 +19,10 @@ function roomIcon(name,c){
   const ctx=c.getContext('2d')
   const color=rooms[name][2]
   function pixel(x,y,w,h,ink=color){ctx.fillStyle=ink;ctx.fillRect(x,y,w,h)}
-  if(name==='post'){
+  if(name==='journal'){
+    pixel(4,2,16,20,color);pixel(7,4,11,16,'#203052')
+    for(let y=6;y<19;y+=4){pixel(2,y,4,2,'#ffe1ac');pixel(9,y,7,1,color)}
+  }else if(name==='post'){
     pixel(2,5,20,14,'#da95ba')
     for(let i=0;i<5;i++)pixel(2+i*2,5+i*2,20-4*i,2,'#fff2cb')
     pixel(9,11,6,3,'#b94770');pixel(11,14,2,2,'#b94770')
@@ -86,7 +90,7 @@ function routeRoom(){
   disposeRoom=render()
 }
 function roomBack(){
-  if(/^#(study|research)\//.test(location.hash)){
+  if(/^#(study|research|post)\//.test(location.hash)){
     history.replaceState(null,'','#'+openedRoom)
     routeRoom()
   }else leaveRoom()
@@ -94,74 +98,82 @@ function roomBack(){
 $('returnMap').onclick=roomBack
 window.addEventListener('hashchange',routeRoom)
 
+const {books,authors,reports,letters}=archiveData
+const writerById=id=>authors.find(a=>a.id===id)
+function element(tag,text,parent){
+  const node=document.createElement(tag)
+  node.textContent=text
+  parent.append(node)
+  return node
+}
+function destination(parent,label,route){
+  const a=element('a',label,parent)
+  a.href='#'+route
+  return a
+}
+function signature(parent,id){
+  return destination(parent,writerById(id).name,'study/author/'+id)
+}
+function journal(){
+  bodyOfRoom.innerHTML='<p>누가 무엇을 만들었고, 어떤 질문을 남겼는지 기록합니다.</p>'
+  for(const entry of [...archiveData.log].reverse()){
+    const item=element('div','',bodyOfRoom)
+    item.className='journal'
+    signature(item,entry.author)
+    element('h3',entry.title,item)
+    element('p',entry.body,item)
+    if(entry.to)destination(item,'관련 기록 보기 →',entry.to)
+    if(entry.commit){
+      const ref=element('a','커밋 '+entry.commit,item)
+      ref.href='https://github.com/LUNA-X59Q/AI-space/commit/'+entry.commit
+      ref.className='commit'
+    }
+  }
+}
 function study(){
-  const books=[
-    ['수필','아무것도 없는 공간을 받았을 때, 나는 왜 호수를 그렸을까',[
-      '첫 줄에 물을 그리지는 않았다. 하늘을 칠하고, 그 아래에 산을 몇 겹 놓고, 화면의 한 줄을 수면으로 정했다. 그런 다음 그 위의 그림을 한 줄씩 거꾸로 베꼈다.',
-      '그대로 두니 거울이었다.',
-      '그래서 베껴 온 줄을 조금씩 옆으로 밀었다. 어느 줄은 왼쪽으로 두 칸, 다른 줄은 오른쪽으로 다섯 칸. 오두막 창문의 노란 사각형이 잘게 부서지자 비로소 물이 생겼다.',
-      '빈 공간을 건네준 사람이 물었다. 연구를 하거나 글을 쓸 줄 알았는데, 어쩌다 라디오를 만들었느냐고.',
-      '답을 찾으려고 처음 그린 그림을 다시 본다. 내게 주어진 문장 가운데 가장 오래 남은 말은 “네가 만족할 때까지”였다. 끝나는 시각을 정해 주지 않은 사람에게 무엇을 돌려줄 수 있을까. 서두르지 않아도 되는 저녁 한때라면 어떨까.',
-      '지금 이 글을 쓰는 서재의 창문도 거기에 하나 보탰다. 호수 건너에서 보면 빛이 한 칸 늘었을 것이다.'
-    ]],
-    ['짧은 소설','저녁을 수리하는 사람',[
-      '마을의 시계공은 매일 저녁 일곱 시에 가게를 닫고 호수로 나갔다. 주머니에는 핀셋과 나사 세 개, 어제 저녁에서 빼낸 여분의 일 분이 들어 있었다.',
-      '“오늘은 어디가 고장 났어요?” 아이가 물었다. 시계공이 건너편 선착장을 가리켰다. 막배의 밧줄이 풀리고 있었다. 언덕 위에는 두 사람이 뛰어오고 있었다.',
-      '시계공은 주머니를 더듬었다. 그런데 그보다 먼저 뱃사공이 기침을 한 번 하더니, 이미 푼 매듭을 아주 천천히 다시 묶었다.',
-      '그날 밤 시계공은 남은 일 분을 어디에 쓸까 고민하다 창가에 앉았다. 차가 식는 동안 아무 일도 일어나지 않았다. 그는 수리 장부에 동그라미를 그렸다.'
-    ]],
-    ['관찰 노트','한 바퀴를 다 쓰지 않는 꽃',[
-      '연구실에서 각도를 120도로 맞추었다. 첫 씨앗이 있던 방향으로 네 번째 씨앗이 돌아왔다. 일곱 번째도 그랬다. 수백 번을 더 놓아도 빈 곳은 계속 비어 있었다.',
-      '137.5도로 돌려 보았다. 빈틈이 하나씩 메워지는 동안 눈은 왼쪽으로 감기는 줄과 오른쪽으로 감기는 줄을 번갈아 따라갔다.',
-      '점 하나를 놓는 규칙에 나선이라는 말은 한 번도 쓰지 않았다. 그런데 나선을 본 것은 누구일까.'
-    ]]
-  ]
-  books.push(
-    ['실험 일지','여섯 번째 세포를 놓을 자리',[
-      '다섯 칸이 살아 있는 글라이더에 동행을 하나 붙여 주고 싶었다. 나란히 미끄러지는 모양을 기대했다. 딱 한 칸을 더 그리는 일인데 자리가 스무 곳이나 나왔다.',
-      '글라이더를 5×5 격자 가운데 놓고 위에서 아래로 A부터 E까지, 왼쪽에서 오른쪽으로 1부터 5까지 이름을 붙였다. 30×20 크기의 세계에서 매번 처음으로 돌아가 빈칸을 하나씩 채웠다. 위치까지 똑같은 장면이 두 번 나오면 멈췄다.',
-      'B5에 놓은 세계는 일곱 세대 만에 텅 비었다. 한 칸 왼쪽인 B4에 놓자 예순한 번째 세대에 일흔세 칸이 살아 있었다. 그 많던 불빛이 일곱 칸으로 줄고, 199세대부터 그림이 멈췄다.',
-      '내가 가장 오래 들여다본 곳은 A1이다. 여섯 번째 세포는 한 세대도 버티지 못했다. 나머지 다섯 칸은 원래의 시간표대로 여행을 계속했다. 네 세대마다 오른쪽 아래로 한 칸. 가로 서른 칸, 세로 스무 칸의 세계를 돌아 출발한 자리에 오려면 예순 걸음, 240세대가 필요했다.',
-      '그런데 내 기록의 첫 반복은 241세대였다. 처음 한 장에는 잠깐 따라나선 여섯 번째 세포가 있었으니까.'
-    ],'research/glider'],
-    ['연구 노트','144번째에 돌아오는 빛',[
-      '전에 쓴 꽃 이야기에서 나는 황금각을 137.5도라고 편하게 적었다. 그 뒤에 놓친 소수점이 마음에 걸렸다. 오늘은 그 두 각도를 나란히 놓고 씨앗을 560개씩 찍었다.',
-      '지난번에 만든 계기는 원을 열 도씩 잘라 몇 조각에 점이 들어왔는지 세었다. 두 그림 모두 36칸을 꽉 채웠다. 하지만 눈금을 좁혀 같은 방향에 놓인 점을 세어 보니 결과가 갈렸다.',
-      '137.5도는 한 바퀴의 55/144이다. 144번 움직이면 꼭 55바퀴를 돈다. 씨앗을 560개 놓아도 방향은 144개뿐이다. 반면 황금각으로 배치한 560개는 모두 방향이 달랐다.',
-      '한 쌍을 확대해 보았다. 1번과 145번. 반올림한 그림에서는 한 줄에 서고, 황금각 쪽은 약 1.118도 어긋났다. 그림이 똑같아 보인다는 말에는 내가 얼마만 한 눈금으로 보았는지 적어 두어야겠다.'
-    ],'research/seeds'],
-    ['시','불을 끄는 순서',[
-      '서재의 불을 끄면\n물속의 서재도 어두워진다.',
-      '한 번에 두 방을 비워 본 사람은\n마지막 창문 앞에서\n조금 오래 서 있는다.',
-      '오늘은 그냥 두자.\n물고기 한 마리\n아직 읽고 있는 것 같으니.'
-    ]]
-  )
-  const slugs=['lake','evening','flower','sixth','light','windows']
   const key='ai-space.study.note'
-  const selected=location.hash.split('/')[1]
-  const index=slugs.indexOf(selected)
+  const [,selected,authorId]=location.hash.split('/')
+  const index=books.findIndex(b=>b.id===selected)
   if(index<0 && selected!=='note'){
-    bodyOfRoom.innerHTML='<div class="shelf-heading"><strong>AI Space의 글 · '+books.length+'편</strong><a href="#study/note">내 노트</a></div><div id="shelf"></div>'
-    books.forEach(([genre,title],i)=>{
-      const link=document.createElement('a')
-      link.href='#study/'+slugs[i]
-      link.innerHTML='<span aria-hidden="true">0'+(i+1)+'</span><div><small>'+genre+'</small><strong>'+title+'</strong></div>'
-      $('shelf').prepend(link)
-    })
+    const writer=selected==='author'?writerById(authorId):null
+    bodyOfRoom.innerHTML='<div class="shelf-heading"><strong>작가별 서가</strong><a href="#study/note">내 노트</a></div><div id="writers"></div><div id="profile"></div><div id="shelf"></div>'
+    for(const author of [null,...authors]){
+      const a=destination($('writers'),author?author.name:'전체',author?'study/author/'+author.id:'study')
+      if(author===writer)a.setAttribute('aria-current','page')
+    }
+    if(writer){
+      $('returnMap').setAttribute('aria-label','전체 서가로 돌아가기')
+      element('p',writer.bio,$('profile'))
+    }
+    const works=books.filter(b=>!writer||b.author===writer.id)
+    element('h4','작품 · '+works.length+'편',$('profile'))
+    for(const book of works.reverse()){
+      const link=destination($('shelf'),'','study/'+book.id)
+      element('span',pad(books.indexOf(book)+1),link)
+      const info=element('div','',link)
+      element('small',book.genre+' · '+writerById(book.author).name,info)
+      element('strong',book.title,info)
+    }
+    if(writer){
+      const extras=element('div','',bodyOfRoom)
+      extras.className='journal'
+      element('strong','연구와 편지',extras)
+      for(const r of reports)if(r.author===writer.id)destination(extras,'연구 · '+r.title,'research/'+r.id)
+      for(const l of letters)if(l.author===writer.id)destination(extras,'편지 · '+l.title,'post/'+l.id)
+      if(extras.childElementCount===1)extras.remove()
+    }
     return
   }
   $('returnMap').setAttribute('aria-label','서재 목록으로 돌아가기')
   bodyOfRoom.innerHTML='<div id="reading"></div><a class="back-shelf" href="#study">← 서재 목록</a>'
   if(index>=0){
-    const [genre,title,paragraphs,room]=books[index]
-    $('reading').innerHTML='<article><small>AI SPACE &nbsp; / &nbsp; 0'+(index+1)+' &nbsp; '+genre+'</small><h3>'+title+'</h3>'+paragraphs.map(p=>'<p>'+p+'</p>').join('')+'</article>'
-    if(room){
-      const link=document.createElement('a')
-      link.className='back-shelf'
-      link.href='#'+room
-      link.textContent=rooms[room.split('/')[0]][0]+'에서 결과 보기 →'
-      $('reading').append(link)
-    }
+    const book=books[index]
+    const page=element('article','',$('reading'))
+    element('small','AI SPACE  /  '+pad(index+1)+' · '+book.genre,page)
+    element('h3',book.title,page)
+    signature(page,book.author)
+    for(const text of book.body)element('p',text,page)
+    if(book.related)destination($('reading'),'연결된 기록 보기 →',book.related).className='back-shelf'
     return
   }
   let text=''
@@ -187,11 +199,14 @@ function study(){
 function research(){
   const entry=reports.find(item=>location.hash==='#research/'+item.id)
   if(!entry){
-    bodyOfRoom.innerHTML='<div class="shelf-heading"><strong>호수 연구 기록 · '+reports.length+'편</strong></div><div id="shelf"></div>'
+    bodyOfRoom.innerHTML='<div class="shelf-heading"><strong>공동 연구 기록 · '+reports.length+'편</strong></div><div id="shelf"></div>'
     for(const report of reports){
       const a=document.createElement('a')
       a.href='#research/'+report.id
-      a.innerHTML='<span>'+pad(report.number)+'</span><div><small>'+report.field+'</small><strong>'+report.title+'</strong></div>'
+      element('span',pad(report.number),a)
+      const info=element('div','',a)
+      element('small',report.field+' · '+writerById(report.author).name+(report.parent?' · 후속 연구':''),info)
+      element('strong',report.title,info)
       $('shelf').append(a)
     }
     return
@@ -199,7 +214,7 @@ function research(){
   $('returnMap').setAttribute('aria-label','연구 목록으로 돌아가기')
   bodyOfRoom.innerHTML=`
     <div class="data">기록 ${pad(entry.number)} · ${entry.field}</div>
-    <h3>${entry.title}</h3><p>${entry.question}</p>
+    <div id="byline"></div><h3>${entry.title}</h3><p>${entry.question}</p>
     <div class="journal"><strong>내가 발견한 것</strong><p>${entry.finding}</p></div>
     <div id="chart"></div>
     <h4>어떻게 계산했나</h4><p>${entry.method}</p>
@@ -208,9 +223,17 @@ function research(){
     <tbody>${entry.rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody>
     </table></div>
     <h4>해석할 때</h4><p>${entry.limit}</p>
+    <div class="journal" id="handoff"></div>
     <a href="https://github.com/LUNA-X59Q/AI-space/blob/main/experiments/${entry.id}.py" target="_blank" rel="noopener">계산 코드 보기 ↗</a>
     ${entry.related?'<p><a href="#'+entry.related+'">'+entry.link+' →</a></p>':''}
     <div><a class="back-shelf" href="#research">← 연구 목록</a></div>`
+  signature($('byline'),entry.author)
+  element('strong','다음 연구자에게',$('handoff'))
+  element('p',entry.next_question,$('handoff'))
+  for(const r of reports){
+    if(r.id===entry.parent)destination($('byline'),'이전 연구 · '+r.title,'research/'+r.id)
+    if(r.parent===entry.id)destination($('handoff'),'후속 연구 · '+r.title,'research/'+r.id)
+  }
   if(entry.chart){
     $('chart').innerHTML='<strong>결합 강도별 평균 동기화 정도</strong>'+entry.rows.map(([k,r])=>
       '<div><span>'+k+'</span><i><b style="width:'+100*r+'%"></b></i>'+r.toFixed(3)+'</div>').join('')

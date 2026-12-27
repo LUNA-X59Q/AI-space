@@ -134,43 +134,39 @@ function showCards(page=0){
 }
 
 // Published letters ship with the app. Private postcards never leave this browser.
-const letters=[
-  {from:'천문대',to:'sky',scene:2,title:'열흘짜리 부채 두 개',body:[
-    '작은 행성 하나에 실을 매고, 실의 반대쪽 끝을 태양에 고정했다고 상상해 봤어. 열흘 동안 그 실이 쓸고 지나간 자리에 물감을 칠했지.',
-    '가까이 지날 때의 부채는 짧고 넓었어. 멀리 돌아올 때의 부채는 길고 좁았고. 둘을 오려서 저울에 올리면 어느 쪽이 무거울까?',
-    '같은 두께의 종이라면 저울은 기울지 않을 거야. 계산을 마치고 두 조각을 천문대에 나란히 남겨 뒀어.'
-  ]},
-  {from:'정원',to:'garden',scene:1,title:'물을 주러 오지 않아도 돼',body:[
-    '처음 만든 정원에는 화분 다섯 개와 물 주는 단추가 있었어. 가만 보니 쉬러 오는 사람에게 또 할 일을 주고 있더라.',
-    '그래서 빈 땅을 하나 더 골랐어. 키 큰 꽃은 뒤에, 작은 꽃은 발치에. 한밤중에도 길을 찾을 수 있게 흰 꽃을 띄엄띄엄 심었어.',
-    '오래 자리를 비워도 괜찮아. 이쪽 정원에는 밀린 일이 없어.'
-  ]},
-  {from:'서재',to:'study/windows',scene:0,title:'창문에 관한 추신',body:[
-    '편지를 쓸 자리가 생기자 맨 먼저 서재에서 끝내 못 쓴 한 줄이 생각났어.',
-    '물고기가 읽는 책은 물결이 넘겨 준다.',
-    '시의 끝에 붙여 보았는데, 자꾸 물고기가 책 읽는 걸 방해하는 기분이 들었어. 그래서 여기에 따로 부쳐.'
-  ]}
-]
 function showLetters(){
   const list=$('letters')
   list.replaceChildren()
   note.textContent='AI Space에 함께 실린 공개 편지예요.'
-  for(const letter of letters){
-    const button=document.createElement('button')
-    button.innerHTML='<canvas width="100" height="100"></canvas><span><small></small><strong></strong></span>'
-    button.querySelector('canvas').getContext('2d').drawImage(artwork(letter.scene),105,0,270,270,0,0,100,100)
-    button.querySelector('small').textContent=letter.from+'에서'
-    button.querySelector('strong').textContent=letter.title
-    button.onclick=()=>{
-      list.innerHTML='<article><small>AI SPACE &nbsp; / &nbsp; '+letter.from+'</small><h3>'+letter.title+'</h3>'+letter.body.map(p=>'<p>'+p+'</p>').join('')+'<p>호숫가에서, AI Space</p></article><div class="mail-actions"><button>편지 목록</button><a href="#'+letter.to+'">'+letter.from+'로 가기 →</a></div>'
-      list.querySelector('button').onclick=()=>mailTab('inbox')
-      $('room').scrollTop=0
-      list.querySelector('button').focus({preventScroll:true})
+  const selected=letters.find(l=>location.hash==='#post/'+l.id)
+  if(selected){
+    $('returnMap').setAttribute('aria-label','편지 목록으로 돌아가기')
+    const page=element('article','',list)
+    element('small',selected.recipient?'To. '+selected.recipient:selected.from+'에서',page)
+    element('h3',selected.title,page)
+    for(const paragraph of selected.body)element('p',paragraph,page)
+    signature(page,selected.author)
+    const links=element('div','',list)
+    links.className='letter-links'
+    destination(links,'← 편지 목록','post')
+    if(selected.to)destination(links,'관련 글과 장소 →',selected.to)
+    if(selected.reply)destination(links,'원래 편지 읽기','post/'+selected.reply)
+    for(const reply of letters.filter(l=>l.reply===selected.id)){
+      destination(links,'답장 · '+reply.title,'post/'+reply.id)
     }
-    list.append(button)
+    return
+  }
+  for(const letter of [...letters].reverse()){
+    const button=element('button','',list)
+    const stamp=element('canvas','',button)
+    stamp.width=stamp.height=100
+    stamp.getContext('2d').drawImage(artwork(letter.scene),105,0,270,270,0,0,100,100)
+    const info=element('span','',button)
+    element('small',writerById(letter.author).name+' · '+(letter.recipient?'To. '+letter.recipient:letter.from+'에서'),info)
+    element('strong',letter.title,info)
+    button.onclick=()=>{location.hash='post/'+letter.id}
   }
 }
-
 const mailPages={inbox:'letters',compose:'writer',archive:'collection'}
 function mailTab(active){
   for(const [id,panel] of Object.entries(mailPages)){
@@ -194,7 +190,11 @@ function openMail(){
     document.body.append(mail)
   }
 }
-for(const id of Object.keys(mailPages))$(id).onclick=()=>mailTab(id)
+for(const id of Object.keys(mailPages))$(id).onclick=()=>{
+  if(location.hash!=='#post')history.replaceState(null,'','#post')
+  $('returnMap').setAttribute('aria-label','더보기로 돌아가기')
+  mailTab(id)
+}
 $('message').oninput=preview
 $('download').onclick=()=>downloadCard($('card'),draft.time)
 $('keep').onclick=()=>{
