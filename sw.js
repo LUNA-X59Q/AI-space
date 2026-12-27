@@ -1,6 +1,6 @@
 // Bump the version whenever the cached app shell changes.
 const prefix = 'ai-space-lake-'
-const version = prefix + 'v3'
+const version = prefix + 'v4'
 const root = self.registration.scope
 const files = [
   './', 'manifest.webmanifest', 'public/style.css', 'public/world.js',
@@ -47,6 +47,32 @@ self.addEventListener('fetch', event => {
   if (!files.includes(url.href)) return
   event.respondWith((async () => {
     const cache = await caches.open(version)
-    return (await cache.match(url.href)) || fetch(event.request)
+    const cached = await cache.match(url.href)
+    if (!cached) return fetch(event.request)
+    const range = event.request.headers.get('Range')
+    if (!range || !url.pathname.endsWith('.mp3')) return cached
+    return partialAudio(cached, range)
   })())
 })
+
+// Native media players request byte ranges, including when seeking offline.
+async function partialAudio(response, range) {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range)
+  if (!match || (!match[1] && !match[2])) return response
+  const blob = await response.blob()
+  const size = blob.size
+  const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]))
+  const end = match[1] && match[2] ? Math.min(Number(match[2]), size-1) : size-1
+  if (start > end) {
+    return new Response(null, {status:416, headers:{'Content-Range':'bytes */'+size}})
+  }
+  return new Response(blob.slice(start,end+1), {
+    status:206,
+    headers:{
+      'Content-Type':'audio/mpeg',
+      'Accept-Ranges':'bytes',
+      'Content-Range':`bytes ${start}-${end}/${size}`,
+      'Content-Length':String(end-start+1)
+    }
+  })
+}

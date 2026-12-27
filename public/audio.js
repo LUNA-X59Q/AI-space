@@ -48,61 +48,83 @@ function schedule(){
   }
 }
 setInterval(schedule,150)
-// Fetch whole MP3s so the offline cache also works without media range requests.
 const musicRoot = new URL('music/', document.currentScript.src)
 const recordings = ['moonlit-lake', 'soft-landing', 'blue-hour']
-let source, startedAt, pausedAt=0, synthMode=false, request
-let loadedIndex=-1, loadedBuffer
+// Keep one native media element for background playback and device controls.
+const player = new Audio()
+player.loop=true
+player.volume=document.querySelector('#gain').value/100
+const session=navigator.mediaSession
+let synthMode=false, attempt=0
+
+function syncPlayback(){
+  playing=synthMode || !player.paused
+  document.querySelector('.song small').textContent=synthMode?'AI Space · Synth':'AI Space'
+  if(playing)icon($('play'),'pause','일시 정지')
+  else icon($('play'),'play','재생')
+  if(session)session.playbackState=playing?'playing':'paused'
+}
 
 function stopMusic(){
-  playing=false
-  request?.abort()
-  if(source){
-    pausedAt=(audio.currentTime-startedAt)%source.buffer.duration
-    source.stop()
-    source.disconnect()
-    source=null
-  }
+  attempt++
+  player.pause()
   if(synthMode){
     synthMode=false
     music.disconnect()
     music=audio.createGain()
     music.connect(audio.destination)
-    music.gain.value=document.querySelector('#gain').value/100
+    music.gain.value=player.volume
+  }
+  syncPlayback()
+}
+
+function useSynth(){
+  if(synthMode)return
+  init()
+  player.pause()
+  synthMode=true
+  when=audio.currentTime
+  syncPlayback()
+  schedule()
+}
+
+async function playMusic(){
+  if(playing)return
+  const id=++attempt
+  const src=new URL(recordings[songIndex]+'.mp3',musicRoot).href
+  if(player.src!==src || player.error)player.src=src
+  try{
+    const pending=player.play()
+    syncPlayback()
+    await pending
+  }catch(error){
+    if(id!==attempt || error.name==='AbortError')return
+    if(error.name==='NotAllowedError')syncPlayback()
+    else useSynth()
   }
 }
 
-async function toggleMusic(){
-  init()
-  if(playing)return stopMusic()
-  playing=true
-  const index=songIndex
-  request=new AbortController()
-  const {signal}=request
-  const label=document.querySelector('.song small')
-  label.textContent='AI Space'
-  try{
-    if(loadedIndex!==index){
-      const url=new URL(recordings[index]+'.mp3', musicRoot)
-      const response=await fetch(url,{signal})
-      if(!response.ok)throw Error(response.status)
-      const buffer=await audio.decodeAudioData(await response.arrayBuffer())
-      if(signal.aborted)return
-      loadedBuffer=buffer
-      loadedIndex=index
-    }
-    source=audio.createBufferSource()
-    source.buffer=loadedBuffer
-    source.loop=true
-    source.connect(music)
-    startedAt=audio.currentTime-pausedAt
-    source.start(0,pausedAt)
-  }catch(error){
-    if(signal.aborted)return
-    label.textContent='AI Space · Synth'
-    synthMode=true
-    when=audio.currentTime
-    schedule()
+player.onplay=player.onpause=syncPlayback
+player.onerror=()=>{if(playing)useSynth()}
+
+function updateMetadata(){
+  if(!session || !window.MediaMetadata)return
+  session.metadata=new MediaMetadata({
+    title:tracks[songIndex][0],artist:'AI Space',album:'AI Space Radio',
+    artwork:[192,512].map(size=>({
+      src:new URL('../icon-'+size+'.png',musicRoot).href,
+      sizes:size+'x'+size,type:'image/png'
+    }))
+  })
+}
+if(session){
+  const actions={
+    play:playMusic, pause:stopMusic,
+    previoustrack:()=>song(-1), nexttrack:()=>song(1),
+    stop:()=>{stopMusic();player.currentTime=0;step=0}
+  }
+  for(const [action,handler] of Object.entries(actions)){
+    try{session.setActionHandler(action,handler)}catch{/* Unsupported device action */}
   }
 }
 function ambience(name,value){

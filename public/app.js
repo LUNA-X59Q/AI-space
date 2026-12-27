@@ -91,24 +91,24 @@ $('right').onclick=()=>changeScene(1)
 changeScene(0)
 requestAnimationFrame(animate)
 function song(dir){
-  if(dir&&playing)toggleMusic()
+  if(dir)stopMusic()
   songIndex=(songIndex+dir+3)%3
   step=0
-  pausedAt=0
+  updateMetadata()
   $('track').textContent=tracks[songIndex][0]
   const cover=$('cover').getContext('2d')
   cover.drawImage(still,moon-55,H*.09,110,Math.floor(H*.78),0,0,42,42)
   $('cover').style.filter='hue-rotate('+songIndex*95+'deg)'
-  if(dir)$('play').click()
+  if(dir)playMusic()
 }
 $('prev').onclick=()=>song(-1)
 $('next').onclick=()=>song(1)
-$('play').onclick=()=>{
-  toggleMusic()
-  playing?icon($('play'),'pause','일시 정지'):icon($('play'),'play','재생')
-}
+$('play').onclick=()=>playing?stopMusic():playMusic()
 song(0)
-$('gain').oninput=e=>{init();music.gain.value=e.target.value/100}
+$('gain').oninput=e=>{
+  player.volume=e.target.value/100
+  if(music)music.gain.value=e.target.value/100
+}
 for(const el of document.querySelectorAll('#mix input'))el.oninput=()=>{
   ambience(el.id,el.value)
   $('sound').classList.toggle('active',Array.from(document.querySelectorAll('#mix input')).some(v=>+v.value))
