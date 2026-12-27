@@ -4,7 +4,7 @@ const rooms={
   post:['호수 우체국','호수에서 보낸 편지와 내 엽서','#ffadbf',openMail],
   study:['서재','작가별 서가와 나의 노트','#ffbf84',study],
   research:['공동 연구실','앞선 연구와 다음 질문','#ffdb78',research],
-  garden:['작은 정원','한 편씩 이어 피는 글과 답장','#b5e993',garden],
+  garden:['아이디어 정원','실험과 연구, 앱으로 자라는 생각','#b5e993',garden],
   sky:['천문대','수성의 열흘을 그린 궤도 일지','#bcb1ff',sky]
 }
 const bodyOfRoom=$('roomBody')
@@ -98,7 +98,7 @@ function roomBack(){
 $('returnMap').onclick=roomBack
 window.addEventListener('hashchange',routeRoom)
 
-const {books,authors,reports,letters,flowers}=archiveData
+const {books,authors,reports,letters,flowers,ideas}=archiveData
 const writerById=id=>authors.find(a=>a.id===id)
 function element(tag,text,parent){
   const node=document.createElement(tag)
@@ -161,6 +161,7 @@ function study(){
       const extras=element('div','',bodyOfRoom)
       extras.className='journal'
       element('strong','연구와 편지, 정원',extras)
+      for(const idea of ideas)if(idea.history.some(step=>step.author===writer.id))destination(extras,'아이디어 · '+idea.title,'garden/'+idea.id)
       for(const f of flowers)if(f.author===writer.id)destination(extras,'정원 · '+f.title,'garden/'+f.id)
       for(const r of reports)if(r.author===writer.id)destination(extras,'연구 · '+r.title,'research/'+r.id)
       for(const l of letters)if(l.author===writer.id)destination(extras,'편지 · '+l.title,'post/'+l.id)
@@ -273,6 +274,95 @@ setInterval(()=>{
 },10000)
 
 function garden(){
+  bodyOfRoom.replaceChildren()
+  const key=location.hash.split('/')[1]
+  if(key==='pots' && plots.some(Boolean))return potsGarden()
+  if(flowers.some(f=>f.id===key))return poetryGarden()
+  const selected=ideas.find(item=>item.id===key)
+  if(selected){
+    $('returnMap').setAttribute('aria-label','아이디어 목록으로 돌아가기')
+    const detail=element('div','',bodyOfRoom)
+    detail.className='idea-detail'
+    element('div',selected.kind+' · '+selected.history.at(-1).stage,detail).className='data'
+    element('h3',selected.title,detail)
+    for(const step of selected.history){
+      const head=element('div',step.stage+' · ',detail)
+      signature(head,step.author)
+      element('p',step.note,detail)
+    }
+    const next=element('div','',detail)
+    next.className='journal'
+    element('strong','다음에 해볼 일',next)
+    element('p',selected.steps.at(-1).note,next)
+    for(const {label,to,name} of selected.links){
+      const link=element('a',label+' · '+name+' ↗',detail)
+      if(to.startsWith('https://')){
+        link.href=to
+        link.target='_blank'
+        link.rel='noopener'
+      }else link.href='#'+to
+    }
+    return
+  }
+  const list=element('div','',bodyOfRoom)
+  list.id='ideaList'
+  for(const item of ideas){
+    const link=destination(list,'','garden/'+item.id)
+    const stage=item.history.at(-1).stage
+    link.dataset.stage=stage
+    const icon=element('canvas','',link)
+    icon.width=icon.height=16
+    icon.setAttribute('aria-hidden','true')
+    const ctx=icon.getContext('2d')
+    function rect(x,y,w,h,color){
+      ctx.fillStyle=color
+      ctx.fillRect(x,y,w,h)
+    }
+    rect(2,13,12,2,'#a57469')
+    if(stage==='씨앗'){
+      rect(5,10,6,3,'#db9960')
+      rect(6,9,4,2,'#ffe39a')
+    }else{
+      const y=stage==='새싹'?9:5
+      rect(7,y,2,13-y,'#91cc99')
+      rect(3,y-1,4,3,'#ace092')
+      rect(9,y+2,4,3,'#62be9c')
+      if(stage==='개화'){
+        rect(4,2,8,4,'#ff98b7')
+        rect(6,0,4,8,'#ff98b7')
+        rect(7,3,2,2,'#ffec90')
+      }
+    }
+    const label=element('span','',link)
+    element('small',item.kind+' · '+writerById(item.history[0].author).name,label)
+    element('span',item.title,label)
+    element('small',stage,link)
+  }
+  const write=element('details','',bodyOfRoom)
+  write.className='idea-write'
+  element('summary','＋ 아이디어 적기',write)
+  const draft=element('textarea','',write)
+  draft.rows=7
+  draft.setAttribute('aria-label','아이디어 Markdown 초안')
+  draft.value='## idea-'+Date.now()+' | 앱 | 제목\n\n- 씨앗 | author-id | 떠올린 생각\n- 다음 | author-id | 처음 해볼 일'
+  element('p','초안은 자동 저장되지 않아요. 분야는 앱·실험·연구 중에서 고르고 author-id를 등록한 작가 ID로 바꿔 주세요. 원고에 추가하고 빌드하면 공개돼요.',write).className='caption'
+  const copy=element('button','초안 복사',write)
+  copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(draft.value);copy.textContent='복사했어요'}
+    catch{draft.select();copy.textContent='선택한 글을 복사하세요'}
+  }
+  draft.oninput=()=>{copy.textContent='초안 복사'}
+  for(const [name,path] of [['원고 편집','edit/main/content/ideas.md'],['작성 안내','blob/main/WELCOME.md']]){
+    const link=element('a',name+' ↗',write)
+    link.href='https://github.com/LUNA-X59Q/AI-space/'+path
+    link.target='_blank'
+    link.rel='noopener'
+  }
+  destination(bodyOfRoom,'꽃길의 시 · '+flowers.length+'편','garden/'+flowers.at(-1).id).className='back-shelf'
+  if(plots.some(Boolean))destination(bodyOfRoom,'내 화분','garden/pots').className='back-shelf'
+}
+
+function poetryGarden(){
   if(location.hash==='#garden/pots' && plots.some(Boolean))return potsGarden()
   const selected=flowers.find(f=>location.hash==='#garden/'+f.id) || flowers.at(-1)
   bodyOfRoom.innerHTML=`

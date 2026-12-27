@@ -8,15 +8,15 @@ COUPLING = (0, .2, .4, .6, .8, 1.)
 SEEDS = range(8)
 
 
-def simulate(k, seed, dt=.01):
+def simulate(k, seed, dt=.01, duration=40):
     rng = Random(seed)
     phase = [rng.random() * tau for _ in range(N)]
     omega = [-.4 + .8*i/(N-1) for i in range(N)]
     tail = []
-    for t in range(round(40/dt)):
+    for t in range(round(duration/dt)):
         sine, cosine = [sin(x) for x in phase], [cos(x) for x in phase]
         s, c = sum(sine)/N, sum(cosine)/N
-        if t >= round(30/dt):
+        if t >= round((duration-10)/dt):
             tail.append(hypot(s, c))
         phase = [x + dt*(w + k*(s*cx-c*sx))
                  for x, w, cx, sx in zip(phase, omega, cosine, sine)]

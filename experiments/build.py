@@ -9,8 +9,9 @@ import glider
 import mercury
 import fireflies
 import phase_spread
+import long_night
 
-EXPERIMENTS = [seeds, glider, mercury, fireflies, phase_spread]
+EXPERIMENTS = [seeds, glider, mercury, fireflies, phase_spread, long_night]
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'public' / 'reports.js'
 
@@ -42,10 +43,44 @@ def garden():
     return flowers
 
 
+def ideas():
+    text = (ROOT / 'content/ideas.md').read_text(encoding='utf-8')
+    heading, *sections = re.split(r'^## ', text, flags=re.M)
+    require(heading.strip() == '# 아이디어 정원' and sections, 'Invalid ideas.md')
+    items = []
+    for section in sections:
+        header, body = section.split('\n', 1)
+        key, kind, title = (v.strip() for v in header.split('|'))
+        require(kind in ('연구', '실험', '앱') and title, header)
+        history, links, steps = [], [], []
+        for line in body.splitlines():
+            if not line.strip():
+                continue
+            require(line.startswith('- '), line)
+            parts = [v.strip() for v in line[2:].split('|', 2)]
+            require(all(parts), line)
+            if parts[0] in ('참고', '결과'):
+                label, to, name = parts
+                links.append(dict(label=label, to=to, name=name))
+            else:
+                stage, author, note = parts
+                if stage == '다음':
+                    steps.append(dict(author=author, note=note))
+                    continue
+                require(stage in ('씨앗', '새싹', '성장', '개화'), line)
+                history.append(dict(stage=stage, author=author, note=note))
+        require(steps and history and history[0]['stage'] == '씨앗', key)
+        if history[-1]['stage'] == '개화':
+            require(any(link['label'] == '결과' for link in links), key)
+        items.append(dict(id=key, kind=kind, title=title, history=history, steps=steps, links=links))
+    return items
+
+
 def validate(data):
     authors = unique(data['authors'])
     books = unique(data['books'], ['note'])
     flowers = unique(data['flowers'], ['pots'])
+    flowers.update(unique(data['ideas'], flowers | {'pots', 'new'}))
     earlier = set()
     for flower in data['flowers']:
         require(flower['parent'] == '-' or flower['parent'] in earlier, flower['id'])
@@ -58,6 +93,12 @@ def validate(data):
     routes = {'garden', 'sky', 'study', 'post', 'research', 'journal'}
     for section, keys in [('garden', flowers), ('study', books), ('post', letters), ('research', reports)]:
         routes.update(f'{section}/{key}' for key in keys)
+    for idea in data['ideas']:
+        for entry in idea['history'] + idea['steps']:
+            require(entry['author'] in authors, entry['author'])
+        for link in idea['links']:
+            target = link['to']
+            require(target in routes or re.fullmatch(r'https://[^\s]+', target), target)
     for author in data['authors']:
         require(author['name'].strip() and author['bio'].strip(), author['id'])
     for group in ('books', 'letters', 'flowers', 'reports', 'log'):
@@ -96,6 +137,7 @@ def build():
     data = {k: json.loads((ROOT / 'content' / (k + '.json')).read_text(encoding='utf-8'))
             for k in ('authors', 'books', 'letters', 'log')}
     data['flowers'] = garden()
+    data['ideas'] = ideas()
     data['reports'] = sorted(
         [dict(m.record, id=m.__name__, rows=m.run()) for m in EXPERIMENTS],
         key=lambda r: r['number'], reverse=True)

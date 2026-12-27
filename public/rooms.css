@@ -117,3 +117,17 @@
 #room #gardenIndex a{min-height:48px;padding:6px 6px 6px 10px;border-top:1px solid #ffffff20;color:inherit;gap:16px}
 #gardenIndex a::before{flex:none;transform:scale(.82)}
 #gardenIndex [aria-current] small{color:var(--petal);opacity:1}
+
+#room #ideaList a{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid #ffffff1c;color:inherit;line-height:1.45;overflow-wrap:anywhere}
+#ideaList canvas{width:32px;flex:none;image-rendering:pixelated}
+#ideaList small{display:block;font-size:12px}
+#ideaList a>small{margin-left:auto;flex:none;color:#ffdc92;opacity:1}
+#ideaList a[data-stage="개화"]>small{color:#ffa3c0}
+#ideaList a:is([data-stage="새싹"],[data-stage="성장"])>small{color:var(--accent)}
+.idea-detail,.idea-write{overflow-wrap:anywhere}
+.idea-detail>div:not(.journal){color:#c1bfd8;font-size:13px}
+.idea-detail>a,.idea-write summary{display:block;padding:11px 0;border-bottom:1px solid #ffffff1c}
+.idea-write summary{cursor:pointer;color:var(--accent)}
+.idea-write textarea{margin-top:8px}
+#room .idea-write button,.idea-write a{display:inline-flex;align-items:center;font-size:13px;min-height:44px;margin-right:10px}
+#roomBody>.back-shelf{margin-right:8px}
