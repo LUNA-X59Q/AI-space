@@ -116,7 +116,7 @@ function showCards(page=0){
     const picture=item.querySelector('canvas')
     const [visit,save,remove]=item.querySelectorAll('button')
     visit.onclick=()=>{
-      $('mail').close()
+      navigateTo('home')
       changeScene(entry.scene-scene)
       if(entry.song===songIndex){
         stopMusic()
@@ -148,13 +148,13 @@ function mailTab(saved){
   else preview()
 }
 
-$('post').onclick=()=>{
+function openMail(){
   closePanels()
   draft={scene,song:songIndex,time:Date.now()}
   mailTab(false)
-  $('mail').showModal()
+
 }
-$('dismiss').onclick=()=>$('mail').close()
+$('dismiss').onclick=()=>navigateTo('home')
 $('compose').onclick=()=>mailTab(false)
 $('archive').onclick=()=>mailTab(true)
 $('message').oninput=preview

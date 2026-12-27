@@ -21,10 +21,11 @@
 <button id="refresh" aria-label="최신 버전으로 새로고침" data-icon="refresh"></button>
 <button id="sound" aria-label="자연의 소리" data-icon="wind"></button>
 <button id="timer" aria-label="집중 타이머" data-icon="timer"></button>
-<button id="more" aria-label="더보기" aria-controls="tools" aria-expanded="false" data-icon="dots"></button>
 </nav>
 </header>
-<div id="tools" class="glass panel" hidden>
+<div id="shade" hidden></div>
+<div id="tools" class="glass sheet" hidden>
+<h2>더보기</h2>
 <button id="relax" aria-label="풍경만 보기" data-icon="view"></button>
 <button id="full" aria-label="전체 화면" data-icon="full"></button>
 <button id="install" aria-label="앱 설치" title="앱 설치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>앱 설치</button>
@@ -40,6 +41,12 @@
 <div id="date"></div>
 </main>
 <footer>
+<nav id="dock" class="glass" aria-label="주요 메뉴">
+<button id="home" aria-current="page" aria-label="호숫가" data-icon="lake"></button>
+<button id="radio" aria-controls="station" aria-label="라디오" data-icon="radio"></button>
+<button id="post" aria-controls="mail" aria-label="엽서함" data-icon="letter"></button>
+<button id="more" aria-controls="tools" aria-label="더보기" data-icon="grid"></button>
+</nav>
 <section class="glass player" aria-label="음악">
 <canvas id="cover" width="42" height="42"></canvas>
 <div class="song"><strong id="track"></strong><small>AI Space</small></div>
@@ -49,7 +56,6 @@
 <button id="volume" aria-label="음악 볼륨" data-icon="volume"></button>
 </section>
 <div class="glass lake-tools">
-<button id="post" aria-haspopup="dialog"><svg viewBox="0 0 20 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#d2bbff" d="M0 1h20v14H0z"/><path fill="#fff5d9" d="M0 1h20v2h-3v2h-3v2h-3v2H9V7H6V5H3V3H0z"/><path fill="#c14c80" d="M7 6h2v1h2V6h2v4h-2v2H9v-2H7z"/></svg>엽서함</button>
 <section class="scenes" aria-label="풍경">
 <button id="left" aria-label="이전 풍경" data-icon="left"></button>
 <span id="place"></span>
@@ -57,7 +63,12 @@
 </section>
 </div>
 </footer>
-<dialog id="mail" aria-labelledby="mailTitle">
+<div id="station" class="glass sheet" hidden>
+<h2>AI Space Radio</h2>
+<div id="playlist"></div>
+<div class="timeline"><span id="elapsed">0:00</span><input type="range" id="seek" aria-label="재생 위치" value="0" max="64" step="0.1" disabled><span id="length">1:04</span></div>
+</div>
+<div id="mail" class="sheet" aria-labelledby="mailTitle" hidden>
 <div class="mail-head"><h2 id="mailTitle">호수 엽서함</h2><button id="dismiss" aria-label="닫기">×</button></div>
 <div class="mail-tabs"><button id="compose">엽서 쓰기</button><button id="archive">보관함</button></div>
 <div id="writer">
@@ -67,7 +78,7 @@
 </div>
 <div id="collection" hidden></div>
 <p id="mailNote" role="status"></p>
-</dialog>
+</div>
 <div id="mix" class="glass panel" hidden>
 <b>자연의 소리</b>
 <label>빗소리<input type="range" value="0" id="rain"></label>
@@ -85,5 +96,6 @@
 <script src="public/audio.js"></script>
 <script src="public/app.js"></script>
 <script src="public/post.js"></script>
+<script src="public/dock.js"></script>
 </body>
 </html>

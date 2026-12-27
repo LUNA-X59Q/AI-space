@@ -63,6 +63,7 @@ function syncPlayback(){
   if(playing)icon($('play'),'pause','일시 정지')
   else icon($('play'),'play','재생')
   if(session)session.playbackState=playing?'playing':'paused'
+  if(!$('station').hidden)syncStation()
 }
 
 function stopMusic(){

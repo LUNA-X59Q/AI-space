@@ -1,6 +1,9 @@
 const $=id=>document.getElementById(id)
 const icons={
-  dots:'M5 12h1m5.5 0h1m5.5 0h1',
+  lake:'M2 15l7-10 5 7 3-4 5 7H2zM5 19h14M16 4h.1',
+  radio:'M3 8h18v12H3zM4 8l13-5M7 12h3m-3 4h2M18 14a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+  letter:'M3 5h18v14H3zM3 6l9 7 9-7',
+  grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   view:'M3 5h18v14H3zM3 16l6-6 5 6 3-3 4 4M16 9h.5',
   refresh:'M20 10a8 8 0 1 0 0 5M20 4v6h-6',
   wind:'M3 8h10a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h9a3 3 0 1 1-3 3',
@@ -16,7 +19,7 @@ function icon(el,key,label){
   el.innerHTML=`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="${['play','pause','next','prev'].includes(key)?'currentColor':'none'}"><path d="${icons[key]}"/></svg>`
   if(label)el.setAttribute('aria-label',label)
   el.title=el.getAttribute('aria-label')
-  if(el.closest('#tools'))el.append(el.title)
+  if(el.closest('#tools,#dock'))el.append(el.title)
 }
 document.querySelectorAll('[data-icon]').forEach(b=>icon(b,b.dataset.icon))
 const digits=[
@@ -71,7 +74,7 @@ $('start').onclick=()=>{
   tick()
 }
 reset();setInterval(tick,250)
-const panels={timer:'focus',sound:'mix',volume:'level',more:'tools'}
+const panels={timer:'focus',sound:'mix',volume:'level'}
 function closePanels(){
   for(const [id,panel] of Object.entries(panels)){
     $(panel).hidden=true
@@ -86,9 +89,9 @@ for(const [id,panel] of Object.entries(panels)){
     $(id).setAttribute('aria-expanded',String(closed))
   }
 }
-$('tools').addEventListener('click',closePanels)
+
 document.addEventListener('click',e=>{
-  if(!e.target.closest('.panel,#timer,#sound,#volume,#more'))closePanels()
+  if(!e.target.closest('.panel,#timer,#sound,#volume'))closePanels()
 })
 
 let hintTimer
@@ -107,9 +110,10 @@ $('world').onclick=()=>{
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
-    const restoreFocus=document.body.classList.contains('scenery') || !$('tools').hidden
+    if(document.querySelector('dialog[open]'))return
+    const restoreFocus=document.body.classList.contains('scenery')
     sceneryOnly(false)
-    if(restoreFocus)$('more').focus()
+    if(restoreFocus)$('home').focus()
   }
 })
 if(!document.fullscreenEnabled)$('full').style.display='none'
@@ -132,14 +136,12 @@ function song(dir){
   updateMetadata()
   $('track').textContent=tracks[songIndex][0]
   const cover=$('cover').getContext('2d')
-  cover.drawImage(still,moon-55,H*.09,110,Math.floor(H*.78),0,0,42,42)
-  $('cover').style.filter='hue-rotate('+songIndex*95+'deg)'
+  cover.drawImage(artwork(songIndex),105,0,270,270,0,0,42,42)
   if(dir)playMusic()
 }
 $('prev').onclick=()=>song(-1)
 $('next').onclick=()=>song(1)
 $('play').onclick=()=>playing?stopMusic():playMusic()
-song(0)
 $('gain').oninput=e=>{
   player.volume=e.target.value/100
   if(music)music.gain.value=e.target.value/100
