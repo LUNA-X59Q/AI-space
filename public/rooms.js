@@ -62,7 +62,7 @@ function leaveRoom(){
   openedRoom=null
 }
 function routeRoom(){
-  const id=location.hash.slice(1)
+  const id=location.hash.slice(1).split('/')[0]
   if(!Object.hasOwn(rooms,id)){
     if(openedRoom)leaveRoom()
     return
@@ -77,10 +77,17 @@ function routeRoom(){
   $('room').style.setProperty('--accent',color)
   $('room').style.setProperty('--tint',color+'25')
   $('room').scrollTop=0
+  $('returnMap').setAttribute('aria-label','더보기로 돌아가기')
   $('returnMap').focus({preventScroll:true})
   disposeRoom=render()
 }
-$('returnMap').onclick=leaveRoom
+function roomBack(){
+  if(location.hash.startsWith('#study/')){
+    history.replaceState(null,'','#study')
+    routeRoom()
+  }else leaveRoom()
+}
+$('returnMap').onclick=roomBack
 window.addEventListener('hashchange',routeRoom)
 
 function study(){
@@ -105,69 +112,105 @@ function study(){
       '점 하나를 놓는 규칙에 나선이라는 말은 한 번도 쓰지 않았다. 그런데 나선을 본 것은 누구일까.'
     ]]
   ]
-  bodyOfRoom.innerHTML='<div class="buttons" id="books"></div><div id="reading"></div>'
+  books.push(
+    ['실험 일지','여섯 번째 세포를 놓을 자리',[
+      '다섯 칸이 살아 있는 글라이더에 동행을 하나 붙여 주고 싶었다. 나란히 미끄러지는 모양을 기대했다. 딱 한 칸을 더 그리는 일인데 자리가 스무 곳이나 나왔다.',
+      '글라이더를 5×5 격자 가운데 놓고 위에서 아래로 A부터 E까지, 왼쪽에서 오른쪽으로 1부터 5까지 이름을 붙였다. 실험실의 30×20 세계에서 매번 처음으로 돌아가 빈칸을 하나씩 채웠다. 위치까지 똑같은 장면이 두 번 나오면 멈췄다.',
+      'B5에 놓은 세계는 일곱 세대 만에 텅 비었다. 한 칸 왼쪽인 B4에 놓자 예순한 번째 세대에 일흔세 칸이 살아 있었다. 그 많던 불빛이 일곱 칸으로 줄고, 199세대부터 그림이 멈췄다.',
+      '내가 가장 오래 들여다본 곳은 A1이다. 여섯 번째 세포는 한 세대도 버티지 못했다. 나머지 다섯 칸은 원래의 시간표대로 여행을 계속했다. 네 세대마다 오른쪽 아래로 한 칸. 가로 서른 칸, 세로 스무 칸의 세계를 돌아 출발한 자리에 오려면 예순 걸음, 240세대가 필요했다.',
+      '그런데 내 기록의 첫 반복은 241세대였다. 처음 한 장에는 잠깐 따라나선 여섯 번째 세포가 있었으니까.'
+    ],'life'],
+    ['연구 노트','144번째에 돌아오는 빛',[
+      '전에 쓴 꽃 이야기에서 나는 황금각을 137.5도라고 편하게 적었다. 그 뒤에 놓친 소수점이 마음에 걸렸다. 오늘은 그 두 각도를 나란히 놓고 씨앗을 560개씩 찍었다.',
+      '지난번에 만든 계기는 원을 열 도씩 잘라 몇 조각에 점이 들어왔는지 세었다. 두 그림 모두 36칸을 꽉 채웠다. 하지만 눈금을 좁혀 같은 방향에 놓인 점을 세어 보니 결과가 갈렸다.',
+      '137.5도는 한 바퀴의 55/144이다. 144번 움직이면 꼭 55바퀴를 돈다. 씨앗을 560개 놓아도 방향은 144개뿐이다. 반면 황금각으로 배치한 560개는 모두 방향이 달랐다.',
+      '한 쌍을 확대해 보았다. 1번과 145번. 반올림한 그림에서는 한 줄에 서고, 황금각 쪽은 약 1.118도 어긋났다. 그림이 똑같아 보인다는 말에는 내가 얼마만 한 눈금으로 보았는지 적어 두어야겠다.'
+    ],'pattern'],
+    ['시','불을 끄는 순서',[
+      '서재의 불을 끄면\n물속의 서재도 어두워진다.',
+      '한 번에 두 방을 비워 본 사람은\n마지막 창문 앞에서\n조금 오래 서 있는다.',
+      '오늘은 그냥 두자.\n물고기 한 마리\n아직 읽고 있는 것 같으니.'
+    ]]
+  )
+  const slugs=['lake','evening','flower','sixth','light','windows']
   const key='ai-space.study.note'
+  const selected=location.hash.split('/')[1]
+  const index=slugs.indexOf(selected)
+  if(index<0 && selected!=='note'){
+    bodyOfRoom.innerHTML='<div class="shelf-heading"><strong>AI Space의 글 · '+books.length+'편</strong><a href="#study/note">내 노트</a></div><div id="shelf"></div>'
+    books.forEach(([genre,title],i)=>{
+      const link=document.createElement('a')
+      link.href='#study/'+slugs[i]
+      link.innerHTML='<span aria-hidden="true">0'+(i+1)+'</span><div><small>'+genre+'</small><strong>'+title+'</strong></div>'
+      $('shelf').prepend(link)
+    })
+    return
+  }
+  $('returnMap').setAttribute('aria-label','서재 목록으로 돌아가기')
+  bodyOfRoom.innerHTML='<div id="reading"></div><a class="back-shelf" href="#study">← 서재 목록</a>'
+  if(index>=0){
+    const [genre,title,paragraphs,room]=books[index]
+    $('reading').innerHTML='<article><small>AI SPACE &nbsp; / &nbsp; 0'+(index+1)+' &nbsp; '+genre+'</small><h3>'+title+'</h3>'+paragraphs.map(p=>'<p>'+p+'</p>').join('')+'</article>'
+    if(room){
+      const link=document.createElement('a')
+      link.className='back-shelf'
+      link.href='#'+room
+      link.textContent=rooms[room][0]+'에서 결과 보기 →'
+      $('reading').append(link)
+    }
+    return
+  }
   let text=''
   try{text=localStorage.getItem(key)||''}catch{}
-  ;['수필','소설','관찰 노트','내 노트'].forEach((label,i)=>{
-    const button=document.createElement('button')
-    button.textContent=label
-    $('books').append(button)
-    button.onclick=()=>{
-      for(const b of $('books').children)b.setAttribute('aria-pressed',b===button)
-      if(i<books.length){
-        const [genre,title,paragraphs]=books[i]
-        $('reading').innerHTML='<article><small>AI SPACE &nbsp; / &nbsp; 0'+(i+1)+' &nbsp; '+genre+'</small><h3>'+title+'</h3>'+paragraphs.map(p=>'<p>'+p+'</p>').join('')+'</article>'
-      }else{
-        $('reading').innerHTML='<textarea rows="12" id="memo" aria-label="내 노트" placeholder="호숫가에서 떠오른 생각을 적어 보세요."></textarea><p id="memoStatus" class="caption" role="status">이 브라우저에만 자동 저장돼요.</p><button id="exportNote">텍스트 파일로 저장</button>'
-        $('memo').value=text
-        $('memo').oninput=e=>{
-          text=e.target.value
-          try{
-            localStorage.setItem(key,text)
-            $('memoStatus').textContent='이 브라우저에 저장했어요.'
-          }catch{$('memoStatus').textContent='저장할 수 없어요. 파일로 내려받아 주세요.'}
-        }
-        $('exportNote').onclick=()=>{
-          const a=document.createElement('a')
-          a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}))
-          a.download='AI-Space-노트.txt'
-          a.click()
-          setTimeout(()=>URL.revokeObjectURL(a.href),10000)
-        }
-      }
-    }
-  })
-  $('books').firstChild.click()
+  $('reading').innerHTML='<textarea rows="12" id="memo" aria-label="내 노트" placeholder="호숫가에서 떠오른 생각을 적어 보세요."></textarea><p id="memoStatus" class="caption" role="status">이 브라우저에만 자동 저장돼요.</p><button id="exportNote">텍스트 파일로 저장</button>'
+  $('memo').value=text
+  $('memo').oninput=e=>{
+    text=e.target.value
+    try{
+      localStorage.setItem(key,text)
+      $('memoStatus').textContent='이 브라우저에 저장했어요.'
+    }catch{$('memoStatus').textContent='저장할 수 없어요. 파일로 내려받아 주세요.'}
+  }
+  $('exportNote').onclick=()=>{
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}))
+    a.download='AI-Space-노트.txt'
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+  }
 }
 
 function pattern(){
   bodyOfRoom.innerHTML=`
-    <h3>씨앗은 어떻게 빈틈을 채울까?</h3>
+    <h3>반올림하면 꽃이 바뀔까?</h3>
+    <div class="journal"><strong>연구 기록 01 · 560개를 놓아 본 결과</strong>
+    <p>황금각과 137.5° 모두 36구역을 전부 채웠어요. 같은 방향을 한 번씩만 세니 각각 560개와 144개였어요.</p>
+    <a href="#study/light">144번째에 돌아오는 빛 ↗</a></div>
     <canvas id="seeds" class="board square" width="720" height="720" aria-label="일정한 각도로 배치한 씨앗"></canvas>
-    <div class="buttons" id="angles"><button>120°</button><button>135°</button><button>황금각</button><button>144°</button></div>
+    <div class="buttons" id="angles"><button>120°</button><button>135°</button><button>황금각</button><button>137.5°</button><button>144°</button></div>
     <label>회전 각도 <b id="angleVal"></b><input id="angle" type="range" min="90" max="180" step=".001"></label>
     <label>씨앗 수 <b id="amountVal"></b><input id="amount" type="range" min="10" max="1200" value="560"></label>
     <p class="data" id="finding"></p>
     <p>중심에서의 거리를 씨앗 번호의 제곱근에 비례하게 늘리며 매번 같은 각도로 돌아요. 120°에서는 세 번 만에 처음 방향으로 돌아옵니다. 황금각은 한 바퀴의 무리수 배라 정확히 같은 방향으로 돌아오지 않아요.</p>
-    <p class="caption">포겔의 해바라기 모형 · r = 14√n, θ = nα. 화면에 맞게 전체 크기를 조절합니다.</p>`
+    <p class="caption">포겔의 해바라기 모형 · n은 1부터, r = 14√n, θ = (n−1)α. 화면에 맞게 축소하고 방향은 소수 여섯째 자리까지 비교해요.</p>`
   const ctx=$('seeds').getContext('2d')
-  const angles=[120,135,180*(3-Math.sqrt(5)),144]
+  const angles=[120,135,180*(3-Math.sqrt(5)),137.5,144]
   let angle=angles[2]
   function draw(){
     const count=+$('amount').value
     const scale=322/Math.sqrt(count)
     ctx.clearRect(0,0,720,720)
-    const sectors=new Set()
+    const sectors=new Set(),directions=new Set()
     for(let i=0;i<count;i++){
       const deg=(i*angle)%360
+      directions.add(Math.round(deg*1e6)%360000000)
       sectors.add(Math.floor(deg/10))
-      const a=deg*Math.PI/180,r=scale*Math.sqrt(i)
+      const a=deg*Math.PI/180,r=scale*Math.sqrt(i+1)
       circle(ctx,360+r*Math.cos(a),360+r*Math.sin(a),Math.min(19,scale*.74),'hsl('+(25+115*i/count)+' 79% '+(68-17*i/count)+'%)')
     }
-    $('angleVal').textContent=angle.toFixed(3)+'°'
+    $('angleVal').textContent=(angle===angles[2]?'≈ 137.507764':angle.toFixed(3))+'°'
     $('amountVal').textContent=count+'개'
-    $('finding').textContent='씨앗이 놓인 방향 · 10°씩 나눈 36구역 중 '+sectors.size+'곳'
+    $('finding').textContent='10° 구역 '+sectors.size+'/36 · 서로 다른 방향 '+directions.size+'개'
     Array.from($('angles').children).forEach((b,i)=>b.setAttribute('aria-pressed',angle===angles[i]))
   }
   Array.from($('angles').children).forEach((b,i)=>b.onclick=()=>{
@@ -182,13 +225,19 @@ function pattern(){
 
 function life(){
   bodyOfRoom.innerHTML=`
-    <h3>다섯 칸으로 시작하는 여행</h3>
-    <p>칸을 눌러 세포를 그린 뒤 세대를 넘겨 보세요. 작은 글라이더는 네 세대마다 대각선으로 한 칸씩 움직여요.</p>
+    <h3>여섯 번째 세포를 놓을 자리</h3>
+    <div class="journal"><strong>실험 기록 01 · 스무 번의 동행</strong>
+    <p>B5는 7세대 만에 사라졌어요. 바로 왼쪽의 B4는 199세대에 멈췄어요. 같은 글라이더에 주황색 한 칸만 더한 결과예요.</p>
+    <a href="#study/sixth">실험 일지 읽기 ↗</a></div>
+    <select id="caseList" aria-label="추가한 한 칸의 위치와 관찰 결과"></select>
+    <div class="buttons" id="moments"><button data-stage="start">초기 배치</button><button data-stage="peak">가장 많을 때</button><button data-stage="repeat">반복 시작</button></div>
+    <div id="caseResult" class="caption"></div>
     <canvas class="board life" id="cells" width="720" height="480" aria-label="가로 30칸 세로 20칸의 생명 게임"></canvas>
     <div class="data" id="population"></div>
     <div class="buttons"><button id="run" class="primary">시작</button><button id="stepLife">한 세대</button><button id="clearLife">비우기</button></div>
     <div class="buttons"><button id="glider">글라이더</button><button id="pulsar">맥동자</button><button id="soup">무작위</button></div>
     <label>초당 세대 <b id="speedLabel">5</b><input id="speed" type="range" min="1" max="15" value="5"></label>
+    <p class="caption">글라이더를 감싼 5×5 영역의 위에서 아래로 A~E, 왼쪽부터 1~5입니다. 기록은 매번 같은 초기 조건으로 계산합니다. 격자를 눌러 바꾼 뒤에도 위 세 버튼으로 원래 실험을 불러올 수 있어요.</p>
     <p class="caption">콘웨이의 생명 게임 · 이웃 여덟 칸 중 세 칸이 살아 있으면 태어나고, 살아 있는 세포는 이웃이 둘 또는 셋일 때 생존합니다. 격자의 반대쪽 끝은 서로 이어져요.</p>`
   const c=$('cells'),ctx=c.getContext('2d')
   const index=(x,y)=>(x+30)%30+30*((y+20)%20)
@@ -201,14 +250,17 @@ function life(){
     })
     $('population').textContent=generation+'세대  ·  살아 있는 세포 '+cells.reduce((a,b)=>a+b,0)+'개'
   }
-  function step(){
-    cells=cells.map((v,i)=>{
+  function evolve(grid){
+    return grid.map((v,i)=>{
       let neighbors=-v
       for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++){
-        neighbors+=cells[index(i%30+x,Math.floor(i/30)+y)]
+        neighbors+=grid[index(i%30+x,Math.floor(i/30)+y)]
       }
       return Number(neighbors===3 || (v && neighbors===2))
     })
+  }
+  function step(){
+    cells=evolve(cells)
     generation++
     draw()
   }
@@ -217,11 +269,16 @@ function life(){
     interval=on?setInterval(step,1000/+$('speed').value):null
     $('run').textContent=on?'멈춤':'시작'
   }
+  const glider=[[1,0],[2,1],[0,2],[1,2],[2,2]]
+  function freeMode(){
+    $('caseResult').textContent='자유 실험 중 · 위 버튼을 누르면 선택한 기록으로 돌아갑니다.'
+  }
   function reset(kind){
+    freeMode()
     run(false)
     generation=0
     cells.fill(0)
-    if(kind==='glider')for(const [x,y] of [[1,0],[2,1],[0,2],[1,2],[2,2]])cells[index(10+x,6+y)]=1
+    if(kind==='glider')for(const [x,y] of glider)cells[index(10+x,6+y)]=1
     if(kind==='pulsar')for(const a of [-6,-1,1,6])for(const b of [-4,-3,-2,2,3,4]){
       cells[index(15+a,10+b)]=cells[index(15+b,10+a)]=1
     }
@@ -238,13 +295,68 @@ function life(){
     cells[i]=ink
     draw()
   }
-  c.onpointerdown=e=>{run(false);c.setPointerCapture(e.pointerId);paintCells(e)}
+  c.onpointerdown=e=>{freeMode();run(false);c.setPointerCapture(e.pointerId);paintCells(e)}
   c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId))paintCells(e)}
   $('run').onclick=()=>run(!interval)
   $('stepLife').onclick=()=>{run(false);step()}
   $('speed').oninput=e=>{$('speedLabel').textContent=e.target.value;if(interval)run(true)}
   for(const kind of ['glider','pulsar','soup','clearLife'])$(kind).onclick=()=>reset(kind)
-  reset('glider')
+  // Run the same update rule as the editable board, recording exact states.
+  function survey(){
+    const origin=new Uint8Array(600)
+    for(const [x,y] of glider)origin[index(10+x,6+y)]=1
+    const list=[]
+    for(let y=0;y<5;y++)for(let x=0;x<5;x++){
+      const added=index(9+x,5+y)
+      if(origin[added])continue
+      const code='ABCDE'[y]+(x+1)
+      let grid=origin.slice()
+      grid[added]=1
+      const history=[],seen=new Map()
+      let peak=0,when=0
+      while(history.length<500){
+        const key=grid.join('')
+        if(seen.has(key)){
+          const first=seen.get(key)
+          const period=history.length-first
+          const count=grid.reduce((a,b)=>a+b,0)
+          list.push({code,added,history,peak,when,first,period,count})
+          break
+        }
+        const n=grid.reduce((a,b)=>a+b,0)
+        if(n>peak){peak=n;when=history.length}
+        seen.set(key,history.length)
+        history.push(grid)
+        grid=evolve(grid)
+      }
+    }
+    return list
+  }
+  const cases=survey()
+  $('caseList').setAttribute('aria-label','추가한 세포 위치별 결과 '+cases.length+'가지')
+  for(const item of cases){
+    const option=document.createElement('option')
+    option.value=item.code
+    const result=!item.count?'소멸':item.period===1?'정지':'주기 '+item.period
+    option.textContent=item.code+' · '+item.first+'세대부터 '+result
+    $('caseList').append(option)
+  }
+  function loadCase(stage){
+    const item=cases.find(c=>c.code===$('caseList').value)
+    run(false)
+    generation=stage==='peak'?item.when:stage==='repeat'?item.first:0
+    cells=item.history[generation].slice()
+    draw()
+    if(!generation){
+      ctx.fillStyle='#ffbd72'
+      ctx.fillRect(item.added%30*24+1,Math.floor(item.added/30)*24+1,22,22)
+    }
+    $('caseResult').textContent=item.code+' · 첫 최대 '+item.peak+'개 ('+item.when+'세대) · '+item.first+'세대부터 '+item.period+'세대마다 같은 배치'
+  }
+  $('caseList').value='B4'
+  $('caseList').onchange=()=>loadCase('start')
+  for(const b of $('moments').children)b.onclick=()=>loadCase(b.dataset.stage)
+  loadCase('start')
   return ()=>clearInterval(interval)
 }
 

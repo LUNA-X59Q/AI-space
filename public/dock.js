@@ -33,7 +33,7 @@ $('tools').addEventListener('click',e=>{
 })
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && !document.querySelector('dialog[open]') && currentView!=='home'){
-    if(!$('room').hidden){leaveRoom();return}
+    if(!$('room').hidden){roomBack();return}
     navigateTo('home')
     $('home').focus()
   }

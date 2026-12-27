@@ -34,3 +34,21 @@
 @media(min-height:750px){#room .square{max-width:440px;margin-inline:auto}}
 @media(max-height:749px){#room .square{max-width:330px;margin-inline:auto}}
 #room [hidden]{display:none}
+#room a{color:var(--accent);text-decoration:none}
+.shelf-heading{display:flex;align-items:center;justify-content:space-between;margin:6px 0 15px}
+.shelf-heading a,.back-shelf{display:inline-block;padding:10px 16px;background:#ffffff0b;border-radius:14px;font-size:14px}
+.back-shelf{margin-top:15px}
+#shelf{display:grid;gap:10px}
+#room #shelf a{display:flex;align-items:center;gap:16px;color:#fff8ee;background:#ffffff08;border:1px solid #ffffff19;border-radius:16px;padding:15px}
+#room #shelf a:hover{background:#ffffff15}
+#shelf span{display:grid;place-items:center;background:#e2a479;color:#2c1e36;font:700 16px monospace;min-width:45px;height:62px;border-radius:3px 8px 8px 3px;box-shadow:inset 5px 0 #281e4238,inset 0 -4px #fff4de}
+#shelf a:nth-child(3n+1) span{background:#c6b3f1}
+#shelf a:nth-child(3n+2) span{background:#90d6cd}
+#shelf small{display:block;color:#f7dabc;margin-bottom:4px}
+#shelf strong{display:block;font-size:16px;line-height:1.5}
+#reading p{white-space:pre-line}
+#room .journal{padding:16px;border-radius:16px;background:#ffffff09;border:1px solid #ffffff1c;margin:16px 0}
+#room .journal p{font-size:15px;margin:6px 0}
+#room .journal a{display:inline-block;margin-top:8px}
+#room .journal strong{color:var(--accent)}
+#caseList{width:100%;font:inherit;background:#20283f;color:white;padding:12px;border:1px solid #ffffff36;border-radius:12px}
