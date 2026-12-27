@@ -1,0 +1,36 @@
+#tools #destinations a{display:flex;align-items:center;gap:16px;text-decoration:none;color:inherit;background:linear-gradient(100deg,var(--tint),#ffffff04);border:1px solid #ffffff1a;margin:10px 0;padding:13px 16px;border-radius:18px}
+#destinations a::after{content:'›';margin-left:auto;font-size:24px;color:#bcb8de}
+#tools #destinations a:hover{border-color:#c4bbef99}
+#destinations canvas{width:48px;image-rendering:pixelated}
+#destinations small{display:block;font-size:13px;color:#cccbe0;margin-top:5px;opacity:1}
+#room{
+  inset:0 0 calc(var(--bottom) + var(--bar));transform:none;width:auto;max-height:none;
+  background:linear-gradient(160deg,var(--tint),transparent 52%),#0e1024;
+  padding:0 max(16px,calc(50% - 300px)) 44px;
+  scrollbar-color:#777293 transparent;line-height:1.65;word-break:keep-all
+}
+.room-head{display:flex;align-items:center;gap:10px;padding:max(15px,env(safe-area-inset-top)) 0 12px}
+#roomTitle{margin:0;font-size:20px}
+#room button{min-height:42px;width:auto;min-width:42px;background:#ffffff0e;border:1px solid #ffffff1f;border-radius:14px;padding:8px 12px;color:#f0eefe;font-size:14px}
+#room button:hover{background:#ffffff22}
+#room button[aria-pressed=true],#room button.primary{background:var(--accent);color:#17182e;font-weight:700}
+#room button:disabled{opacity:.4;cursor:default}
+#room #returnMap{padding:0;border-radius:50%}
+#room h3{font-size:clamp(21px,5vw,27px);letter-spacing:-.04em;line-height:1.42;margin:12px 0}
+#room p{color:#d5d4ec;margin:10px 0 20px}
+#room .board{display:block;width:100%;height:auto;background:#090c20;border-radius:20px;margin:12px 0 16px}
+#room .buttons{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+#room .buttons button{flex:auto}
+#room .data{color:var(--accent);font:600 14px/1.6 monospace;margin:12px 0}
+#room label{gap:10px;flex-wrap:wrap}
+#room input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
+#room .caption{font-size:13px;color:#b6b5d2}
+#room article{background:#fff4de;color:#30253b;border-radius:4px 18px 18px 4px;padding:clamp(20px,5vw,46px);box-shadow:inset 5px 0 #dda784;font:17px/1.95 Georgia,'Noto Serif KR',serif;overflow-wrap:anywhere}
+#room article p{color:inherit}
+#room article small{font:700 12px monospace;color:#96603e;letter-spacing:.12em}
+#room textarea{width:100%;background:#ffffff0a;border:1px solid #ffffff30;border-radius:14px;color:inherit;padding:16px;line-height:1.8;font-size:16px;resize:vertical}
+#room .garden{image-rendering:pixelated}
+#room .life{touch-action:none;cursor:crosshair}
+@media(min-height:750px){#room .square{max-width:440px;margin-inline:auto}}
+@media(max-height:749px){#room .square{max-width:330px;margin-inline:auto}}
+#room [hidden]{display:none}

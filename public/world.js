@@ -215,7 +215,7 @@ function paint(time){
 }
 let lastFrame=0
 function animate(ms){
-  if(!reduced.matches&&ms-lastFrame>65){paint(ms/1000);lastFrame=ms}
+  if(!reduced.matches&&document.body.dataset.view!=='more'&&ms-lastFrame>65){paint(ms/1000);lastFrame=ms}
   requestAnimationFrame(animate)
 }
 window.addEventListener('resize',landscape)

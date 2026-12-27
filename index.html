@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="./public/icon-180.png">
 <script defer src="./public/install.js"></script>
 <link rel="stylesheet" href="public/style.css">
+<link rel="stylesheet" href="public/rooms.css">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -26,6 +27,8 @@
 <div id="shade" hidden></div>
 <div id="tools" class="sheet" hidden>
 <h2>더보기</h2>
+<h3>호수 주변</h3>
+<div id="destinations"></div>
 <h3>휴식과 집중</h3>
 <button data-open="sound" aria-label="자연의 소리" data-icon="wind"></button>
 <button data-open="timer" aria-label="집중 타이머" data-icon="timer"></button>
@@ -34,6 +37,7 @@
 <button id="full" aria-label="전체 화면" data-icon="full"></button>
 <button id="install" aria-label="앱 설치" title="앱 설치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>앱 설치</button>
 </div>
+<div id="room" class="sheet" hidden><div class="room-head"><button id="returnMap" aria-label="더보기로 돌아가기" data-icon="left"></button><h2 id="roomTitle"></h2></div><div id="roomBody"></div></div>
 <div id="viewHint" role="status"></div>
 <div id="refreshStatus" role="status"></div>
 <dialog class="glass" id="guide">
@@ -101,5 +105,6 @@
 <script src="public/app.js"></script>
 <script src="public/post.js"></script>
 <script src="public/dock.js"></script>
+<script src="public/rooms.js"></script>
 </body>
 </html>

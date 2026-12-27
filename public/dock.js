@@ -2,6 +2,7 @@
 const views={home:null,radio:'station',post:'mail',more:'tools'}
 let currentView='home'
 function navigateTo(view){
+  if(!$('room').hidden)leaveRoom()
   closePanels()
   if(currentView===view)return
   currentView=view
@@ -32,6 +33,7 @@ $('tools').addEventListener('click',e=>{
 })
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && !document.querySelector('dialog[open]') && currentView!=='home'){
+    if(!$('room').hidden){leaveRoom();return}
     navigateTo('home')
     $('home').focus()
   }
