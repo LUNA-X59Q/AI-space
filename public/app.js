@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id)
 const icons={
+  refresh:'M20 10a8 8 0 1 0 0 5M20 4v6h-6',
   wind:'M3 8h10a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h9a3 3 0 1 1-3 3',
   timer:'M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 2h4M12 10v4l2 1M18 8l2-2',
   full:'M4 9V4h5M15 4h5v5M4 15v5h5M20 15v5h-5',

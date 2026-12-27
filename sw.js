@@ -1,6 +1,6 @@
 // Bump the version whenever the cached app shell changes.
 const prefix = 'ai-space-lake-'
-const version = prefix + 'v2'
+const version = prefix + 'v3'
 const root = self.registration.scope
 const files = [
   './', 'manifest.webmanifest', 'public/style.css', 'public/world.js',
@@ -9,9 +9,22 @@ const files = [
   'public/icon-180.png', 'public/icon-192.png', 'public/icon-512.png'
 ].map(path => new URL(path, root).href)
 
+// addAll commits the batch only after every download succeeds.
+async function fillCache(urls) {
+  const cache = await caches.open(version)
+  await cache.addAll(urls.map(url => new Request(url, {cache: 'reload'})))
+}
+
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(version).then(cache =>
-    cache.addAll(files.map(url => new Request(url, {cache: 'reload'})))
+  event.waitUntil(fillCache(files).then(() => self.skipWaiting()))
+})
+
+self.addEventListener('message', event => {
+  if (event.data !== 'refresh' || !event.ports[0]) return
+  const port = event.ports[0]
+  event.waitUntil(fillCache(files).then(
+    () => port.postMessage(true),
+    () => port.postMessage(false)
   ))
 })
 

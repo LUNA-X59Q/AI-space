@@ -60,3 +60,9 @@ footer{flex-direction:column-reverse;align-items:center;gap:12px}
 #guide p{line-height:1.7;word-break:keep-all;margin:10px 0}
 @media(max-width:350px){nav{gap:2px}h1{letter-spacing:0;font-size:14px}}
 @media(display-mode:standalone){#install{display:none}}
+#refreshStatus:not(:empty){position:fixed;top:calc(max(3.6vh,env(safe-area-inset-top)) + 54px);right:var(--edge);max-width:90vw;padding:10px 14px;border-radius:14px;background:#11152deb;font-size:13px;z-index:2}
+#refresh:disabled{opacity:.65;cursor:wait}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){#refresh:disabled svg{animation:spin 1s linear infinite}}
+@media(max-width:380px){nav{gap:3px}nav button{width:34px;height:34px}h1{letter-spacing:1px;gap:4px;font-size:14px}}
+@media(max-width:330px){header{left:10px;right:10px}nav button{width:32px;height:32px}h1 svg{width:23px}}

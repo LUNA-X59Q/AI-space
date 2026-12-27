@@ -19,11 +19,13 @@
 <h1><svg viewBox="0 0 16 14" fill="#d7c6ff" shape-rendering="crispEdges"><path d="M7 0h2v3h4v2h2v6h-2v2h-2v-2H5v2H3v-2H1V5h2V3h4z"/><path fill="#232044" d="M4 6h2v3H4zm6 0h2v3h-2z"/></svg>AI SPACE</h1>
 <nav>
 <button id="install" aria-label="앱 설치" title="앱 설치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
+<button id="refresh" aria-label="최신 버전으로 새로고침" data-icon="refresh"></button>
 <button id="sound" aria-label="자연의 소리" data-icon="wind"></button>
 <button id="timer" aria-label="집중 타이머" data-icon="timer"></button>
 <button id="full" aria-label="전체 화면" data-icon="full"></button>
 </nav>
 </header>
+<div id="refreshStatus" role="status"></div>
 <dialog class="glass" id="guide">
 <form method="dialog"><strong>AI Space 설치</strong><button aria-label="닫기">×</button></form>
 <p id="instructions"></p>

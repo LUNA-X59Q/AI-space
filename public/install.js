@@ -43,3 +43,66 @@ if ('serviceWorker' in navigator) {
     console.warn('오프라인 저장을 시작하지 못했습니다.', error)
   })
 }
+
+const refreshButton = document.querySelector('#refresh')
+const refreshStatus = document.querySelector('#refreshStatus')
+let noticeTimer
+
+function waitForActivation(worker) {
+  return new Promise((resolve, reject) => {
+    function check() {
+      if (worker.state === 'activated') resolve()
+      else if (worker.state === 'redundant') reject()
+      else return
+      worker.removeEventListener('statechange', check)
+    }
+    worker.addEventListener('statechange', check)
+    check()
+  })
+}
+
+async function refreshCache() {
+  if (!('serviceWorker' in navigator)) {
+    const response = await fetch('./', {cache:'reload'})
+    if (!response.ok) throw Error('Offline')
+    return
+  }
+  const registration = await navigator.serviceWorker.ready
+  const previous = registration.active
+  await registration.update()
+  const worker = registration.installing || registration.waiting || registration.active
+  await waitForActivation(worker)
+  // A newly installed worker has already fetched the whole app.
+  if (worker !== previous) return
+  // Also refresh deployments that changed files without changing sw.js.
+  await new Promise((resolve, reject) => {
+    const channel = new MessageChannel()
+    channel.port1.onmessage = ({data}) => {
+      channel.port1.close()
+      if (data) resolve()
+      else reject()
+    }
+    worker.postMessage('refresh', [channel.port2])
+  })
+}
+
+refreshButton.onclick = async () => {
+  clearTimeout(noticeTimer)
+  refreshButton.disabled = true
+  refreshStatus.textContent = '최신 버전을 확인하고 있어요…'
+  let timer
+  try {
+    if (!navigator.onLine) throw Error('Offline')
+    await Promise.race([
+      refreshCache(),
+      new Promise((_, reject) => { timer = setTimeout(reject, 30000) })
+    ])
+    location.reload()
+  } catch {
+    refreshStatus.textContent = '새로고침에 실패했어요. 연결을 확인하고 다시 시도해 주세요.'
+    refreshButton.disabled = false
+    noticeTimer = setTimeout(() => { refreshStatus.textContent = '' }, 4500)
+  } finally {
+    clearTimeout(timer)
+  }
+}
