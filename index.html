@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Space · 달빛 호숫가</title>
+<meta name="theme-color" content="#101338">
+<meta name="apple-mobile-web-app-title" content="AI Space">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./public/icon-192.png">
+<link rel="apple-touch-icon" href="./public/icon-180.png">
+<script defer src="./public/install.js"></script>
+<link rel="stylesheet" href="public/style.css">
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<header>
+<h1><svg viewBox="0 0 16 14" fill="#d7c6ff" shape-rendering="crispEdges"><path d="M7 0h2v3h4v2h2v6h-2v2h-2v-2H5v2H3v-2H1V5h2V3h4z"/><path fill="#232044" d="M4 6h2v3H4zm6 0h2v3h-2z"/></svg>AI SPACE</h1>
+<nav>
+<button id="install" aria-label="앱 설치" title="앱 설치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
+<button id="sound" aria-label="자연의 소리" data-icon="wind"></button>
+<button id="timer" aria-label="집중 타이머" data-icon="timer"></button>
+<button id="full" aria-label="전체 화면" data-icon="full"></button>
+</nav>
+</header>
+<dialog class="glass" id="guide">
+<form method="dialog"><strong>AI Space 설치</strong><button aria-label="닫기">×</button></form>
+<p id="instructions"></p>
+</dialog>
+<main>
+<time id="clock"></time>
+<div id="date"></div>
+</main>
+<footer>
+<section class="glass player" aria-label="음악">
+<canvas id="cover" width="42" height="42"></canvas>
+<div class="song"><strong id="track"></strong><small>AI Space</small></div>
+<button id="prev" aria-label="이전 곡" data-icon="prev"></button>
+<button id="play" aria-label="재생" data-icon="play"></button>
+<button id="next" aria-label="다음 곡" data-icon="next"></button>
+<button id="volume" aria-label="음악 볼륨" data-icon="volume"></button>
+</section>
+<section class="glass scenes" aria-label="풍경">
+<button id="left" aria-label="이전 풍경" data-icon="left"></button>
+<span id="place"></span>
+<button id="right" aria-label="다음 풍경" data-icon="right"></button>
+</section>
+</footer>
+<div id="mix" class="glass panel" hidden>
+<b>자연의 소리</b>
+<label>빗소리<input type="range" value="0" id="rain"></label>
+<label>바람<input type="range" value="0" id="wind"></label>
+<label>물결<input type="range" value="0" id="waves"></label>
+</div>
+<div id="focus" class="glass panel" hidden>
+<b>집중 타이머</b>
+<div id="choices"><button>15분</button><button>25분</button><button>50분</button></div>
+<output id="count"></output>
+<div><button id="start">시작</button><button id="reset">초기화</button></div>
+</div>
+<div id="level" class="glass panel" hidden><label>음악<input id="gain" type="range" value="55"></label></div>
+<script src="public/world.js"></script>
+<script src="public/audio.js"></script>
+<script src="public/app.js"></script>
+</body>
+</html>

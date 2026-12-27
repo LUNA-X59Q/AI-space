@@ -52,3 +52,11 @@ footer{flex-direction:column-reverse;align-items:center;gap:12px}
 @media(max-height:500px){header{top:10px}footer{bottom:10px;flex-direction:row}.player{width:auto;padding:6px}.song{min-width:104px}#clock{--unit:1.65vh}}
 @media(max-width:365px){#cover{display:none}.song{margin-left:4px}}
 @media(max-width:540px) and (max-height:500px){footer{flex-direction:column-reverse;gap:4px}.scenes{align-self:flex-end}.player{width:100%}}
+#install[hidden]{display:none}
+#guide{color:#fff;background:#17183aef;padding:22px;width:min(90vw,340px)}
+#guide::backdrop{background:#080e2480}
+#guide form{display:flex;align-items:center;justify-content:space-between}
+#guide button{font-size:24px}
+#guide p{line-height:1.7;word-break:keep-all;margin:10px 0}
+@media(max-width:350px){nav{gap:2px}h1{letter-spacing:0;font-size:14px}}
+@media(display-mode:standalone){#install{display:none}}

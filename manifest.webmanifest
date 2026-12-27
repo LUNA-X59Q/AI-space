@@ -1,0 +1,17 @@
+{
+  "name": "AI Space",
+  "short_name": "AI Space",
+  "description": "픽셀 호숫가에서 음악과 자연음을 들으며 쉬거나 집중하세요.",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#101338",
+  "background_color": "#101338",
+  "icons": [
+    {"src":"public/icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"public/icon-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"public/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}
