@@ -1,6 +1,6 @@
 // Bump the version whenever the cached app shell changes.
 const prefix = 'ai-space-lake-'
-const version = prefix + 'v5'
+const version = prefix + 'v6'
 const root = self.registration.scope
 const files = [
   './', 'manifest.webmanifest', 'public/style.css', 'public/world.js',

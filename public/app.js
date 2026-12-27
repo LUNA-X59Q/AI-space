@@ -1,5 +1,7 @@
 const $=id=>document.getElementById(id)
 const icons={
+  dots:'M5 12h1m5.5 0h1m5.5 0h1',
+  view:'M3 5h18v14H3zM3 16l6-6 5 6 3-3 4 4M16 9h.5',
   refresh:'M20 10a8 8 0 1 0 0 5M20 4v6h-6',
   wind:'M3 8h10a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h9a3 3 0 1 1-3 3',
   timer:'M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 2h4M12 10v4l2 1M18 8l2-2',
@@ -14,6 +16,7 @@ function icon(el,key,label){
   el.innerHTML=`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="${['play','pause','next','prev'].includes(key)?'currentColor':'none'}"><path d="${icons[key]}"/></svg>`
   if(label)el.setAttribute('aria-label',label)
   el.title=el.getAttribute('aria-label')
+  if(el.closest('#tools'))el.append(el.title)
 }
 document.querySelectorAll('[data-icon]').forEach(b=>icon(b,b.dataset.icon))
 const digits=[
@@ -68,15 +71,47 @@ $('start').onclick=()=>{
   tick()
 }
 reset();setInterval(tick,250)
-function closePanels(){document.querySelectorAll('.panel').forEach(p=>p.hidden=true)}
-for(const [id,panel] of Object.entries({timer:'focus',sound:'mix',volume:'level'})){
-  $(id).onclick=()=>{
-    const closed=$(panel).hidden
-    closePanels();$(panel).hidden=!closed
+const panels={timer:'focus',sound:'mix',volume:'level',more:'tools'}
+function closePanels(){
+  for(const [id,panel] of Object.entries(panels)){
+    $(panel).hidden=true
+    $(id).setAttribute('aria-expanded','false')
   }
 }
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.panel,#timer,#sound,#volume'))closePanels()})
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanels()})
+for(const [id,panel] of Object.entries(panels)){
+  $(id).onclick=()=>{
+    const closed=$(panel).hidden
+    closePanels()
+    $(panel).hidden=!closed
+    $(id).setAttribute('aria-expanded',String(closed))
+  }
+}
+$('tools').addEventListener('click',closePanels)
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.panel,#timer,#sound,#volume,#more'))closePanels()
+})
+
+let hintTimer
+function sceneryOnly(on){
+  closePanels()
+  document.body.classList.toggle('scenery',on)
+  for(const el of document.querySelectorAll('header,footer,main'))el.inert=on
+  clearTimeout(hintTimer)
+  $('viewHint').textContent=on?'화면을 누르면 메뉴가 돌아와요':''
+  if(on)hintTimer=setTimeout(()=>$('viewHint').textContent='',2400)
+}
+$('relax').onclick=()=>sceneryOnly(true)
+$('world').onclick=()=>{
+  if(document.querySelector('.panel:not([hidden])'))return
+  sceneryOnly(!document.body.classList.contains('scenery'))
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    const restoreFocus=document.body.classList.contains('scenery') || !$('tools').hidden
+    sceneryOnly(false)
+    if(restoreFocus)$('more').focus()
+  }
+})
 if(!document.fullscreenEnabled)$('full').style.display='none'
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 document.onfullscreenchange=()=>document.fullscreenElement?icon($('full'),'exit','전체 화면 종료'):icon($('full'),'full','전체 화면')

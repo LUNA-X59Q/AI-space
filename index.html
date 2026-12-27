@@ -17,14 +17,19 @@
 <canvas id="world" aria-hidden="true"></canvas>
 <header>
 <h1><svg viewBox="0 0 16 14" fill="#d7c6ff" shape-rendering="crispEdges"><path d="M7 0h2v3h4v2h2v6h-2v2h-2v-2H5v2H3v-2H1V5h2V3h4z"/><path fill="#232044" d="M4 6h2v3H4zm6 0h2v3h-2z"/></svg>AI SPACE</h1>
-<nav>
-<button id="install" aria-label="앱 설치" title="앱 설치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
+<nav class="glass" aria-label="호숫가 도구">
 <button id="refresh" aria-label="최신 버전으로 새로고침" data-icon="refresh"></button>
 <button id="sound" aria-label="자연의 소리" data-icon="wind"></button>
 <button id="timer" aria-label="집중 타이머" data-icon="timer"></button>
-<button id="full" aria-label="전체 화면" data-icon="full"></button>
+<button id="more" aria-label="더보기" aria-controls="tools" aria-expanded="false" data-icon="dots"></button>
 </nav>
 </header>
+<div id="tools" class="glass panel" hidden>
+<button id="relax" aria-label="풍경만 보기" data-icon="view"></button>
+<button id="full" aria-label="전체 화면" data-icon="full"></button>
+<button id="install" aria-label="앱 설치" title="앱 설치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>앱 설치</button>
+</div>
+<div id="viewHint" role="status"></div>
 <div id="refreshStatus" role="status"></div>
 <dialog class="glass" id="guide">
 <form method="dialog"><strong>AI Space 설치</strong><button aria-label="닫기">×</button></form>
@@ -43,9 +48,9 @@
 <button id="next" aria-label="다음 곡" data-icon="next"></button>
 <button id="volume" aria-label="음악 볼륨" data-icon="volume"></button>
 </section>
-<div class="lake-tools">
-<button class="glass" id="post" aria-haspopup="dialog"><svg viewBox="0 0 20 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#d2bbff" d="M0 1h20v14H0z"/><path fill="#fff5d9" d="M0 1h20v2h-3v2h-3v2h-3v2H9V7H6V5H3V3H0z"/><path fill="#c14c80" d="M7 6h2v1h2V6h2v4h-2v2H9v-2H7z"/></svg>엽서함</button>
-<section class="glass scenes" aria-label="풍경">
+<div class="glass lake-tools">
+<button id="post" aria-haspopup="dialog"><svg viewBox="0 0 20 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#d2bbff" d="M0 1h20v14H0z"/><path fill="#fff5d9" d="M0 1h20v2h-3v2h-3v2h-3v2H9V7H6V5H3V3H0z"/><path fill="#c14c80" d="M7 6h2v1h2V6h2v4h-2v2H9v-2H7z"/></svg>엽서함</button>
+<section class="scenes" aria-label="풍경">
 <button id="left" aria-label="이전 풍경" data-icon="left"></button>
 <span id="place"></span>
 <button id="right" aria-label="다음 풍경" data-icon="right"></button>
