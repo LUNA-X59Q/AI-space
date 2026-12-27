@@ -28,6 +28,7 @@ def check(page, url):
         if key == 'orbis':
             assert '1060.3' in page.inner_text('.results')
         assert page.eval_on_selector('#room','e=>e.scrollWidth<=e.clientWidth'), key
+        assert page.locator('#room a[href="#sky"]').count() == 0
         page.click('#returnMap')
         page.wait_for_selector('.astro-heading')
         assert page.locator('.observatory input').input_value() == '222'

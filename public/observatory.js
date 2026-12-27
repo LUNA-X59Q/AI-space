@@ -197,7 +197,6 @@ function bodyRecord(main,w){
     skyLink(main,'다음 실험 · 시작 각도를 바꾸면','garden/giant')
   }
   skyLink(main,'관측 일지 · 거리와 오차','research/observatory')
-  skyLink(main,'루멘 항성계','sky')
 }
 
 function lawLab(main){
@@ -231,5 +230,4 @@ function lawLab(main){
   }
   controls.children[1].click()
   element('p','초기 속도 0.85 · 무차원 시간 8π · 19,200단계 적분. 주황색은 힘의 중심, 흰색은 마지막 위치예요.',main).className='caption'
-  skyLink(main,'루멘 항성계','sky')
 }
