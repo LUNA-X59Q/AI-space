@@ -21,7 +21,14 @@ for(const key of Object.keys(views)){
 }
 $('shade').onclick=()=>navigateTo('home')
 $('tools').addEventListener('click',e=>{
-  if(e.target.closest('button'))navigateTo('home')
+  const button=e.target.closest('button')
+  if(!button)return
+  navigateTo('home')
+  if(button.dataset.open){
+    const trigger=$(button.dataset.open)
+    trigger.focus()
+    trigger.click()
+  }
 })
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && !document.querySelector('dialog[open]') && currentView!=='home'){

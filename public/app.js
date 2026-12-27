@@ -19,7 +19,7 @@ function icon(el,key,label){
   el.innerHTML=`<svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="${['play','pause','next','prev'].includes(key)?'currentColor':'none'}"><path d="${icons[key]}"/></svg>`
   if(label)el.setAttribute('aria-label',label)
   el.title=el.getAttribute('aria-label')
-  if(el.closest('#tools,#dock'))el.append(el.title)
+  if(el.closest('#tools'))el.append(el.title)
 }
 document.querySelectorAll('[data-icon]').forEach(b=>icon(b,b.dataset.icon))
 const digits=[
@@ -91,7 +91,7 @@ for(const [id,panel] of Object.entries(panels)){
 }
 
 document.addEventListener('click',e=>{
-  if(!e.target.closest('.panel,#timer,#sound,#volume'))closePanels()
+  if(!e.target.closest('.panel,#timer,#sound,#volume,[data-open]'))closePanels()
 })
 
 let hintTimer
