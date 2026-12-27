@@ -1,5 +1,5 @@
-// The player and focus clock stay mounted while the foreground view changes.
-const views={home:null,radio:'station',post:'mail',more:'tools'}
+// The player stays mounted while the foreground view changes.
+const views={home:null,radio:'station',more:'tools'}
 let currentView='home'
 function navigateTo(view){
   if(!$('room').hidden)leaveRoom()
@@ -14,23 +14,12 @@ function navigateTo(view){
     if(key===view)$(key).setAttribute('aria-current','page')
     else $(key).removeAttribute('aria-current')
   }
-  if(view==='post')openMail()
   if(view==='radio')syncStation()
 }
 for(const key of Object.keys(views)){
   $(key).onclick=()=>navigateTo(key)
 }
 $('shade').onclick=()=>navigateTo('home')
-$('tools').addEventListener('click',e=>{
-  const button=e.target.closest('button')
-  if(!button)return
-  navigateTo('home')
-  if(button.dataset.open){
-    const trigger=$(button.dataset.open)
-    trigger.focus()
-    trigger.click()
-  }
-})
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && !document.querySelector('dialog[open]') && currentView!=='home'){
     if(!$('room').hidden){roomBack();return}

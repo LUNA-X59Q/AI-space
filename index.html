@@ -21,7 +21,7 @@
 <nav class="glass" aria-label="호숫가 도구">
 <button id="refresh" aria-label="최신 버전으로 새로고침" data-icon="refresh"></button>
 <button id="sound" aria-label="자연의 소리" data-icon="wind"></button>
-<button id="timer" aria-label="집중 타이머" data-icon="timer"></button>
+<button id="install" aria-label="앱 설치" title="앱 설치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
 </nav>
 </header>
 <div id="shade" hidden></div>
@@ -29,13 +29,6 @@
 <h2>더보기</h2>
 <h3>호수 주변</h3>
 <div id="destinations"></div>
-<h3>휴식과 집중</h3>
-<button data-open="sound" aria-label="자연의 소리" data-icon="wind"></button>
-<button data-open="timer" aria-label="집중 타이머" data-icon="timer"></button>
-<h3>화면과 앱</h3>
-<button id="relax" aria-label="풍경만 보기" data-icon="view"></button>
-<button id="full" aria-label="전체 화면" data-icon="full"></button>
-<button id="install" aria-label="앱 설치" title="앱 설치"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>앱 설치</button>
 </div>
 <div id="room" class="sheet" hidden><div class="room-head"><button id="returnMap" aria-label="더보기로 돌아가기" data-icon="left"></button><h2 id="roomTitle"></h2></div><div id="roomBody"></div></div>
 <div id="viewHint" role="status"></div>
@@ -52,7 +45,6 @@
 <nav id="dock" aria-label="주요 메뉴">
 <button id="home" aria-current="page" aria-label="호숫가" data-icon="lake"></button>
 <button id="radio" aria-controls="station" aria-label="라디오" data-icon="radio"></button>
-<button id="post" aria-controls="mail" aria-label="엽서함" data-icon="letter"></button>
 <button id="more" aria-controls="tools" aria-label="더보기" data-icon="grid"></button>
 </nav>
 <section class="glass player" aria-label="음악">
@@ -76,9 +68,9 @@
 <div id="playlist"></div>
 <div class="timeline"><span id="elapsed">0:00</span><input type="range" id="seek" aria-label="재생 위치" value="0" max="64" step="0.1" disabled><span id="length">1:04</span></div>
 </div>
-<div id="mail" class="sheet" aria-labelledby="mailTitle" hidden>
-<div class="mail-head"><h2 id="mailTitle">호수 엽서함</h2><button id="dismiss" aria-label="닫기">×</button></div>
-<div class="mail-tabs"><button id="compose">엽서 쓰기</button><button id="archive">보관함</button></div>
+<div id="mail" hidden>
+<div class="mail-tabs"><button id="inbox">온 편지</button><button id="compose">엽서 쓰기</button><button id="archive">내 보관함</button></div>
+<div id="letters"></div>
 <div id="writer">
 <canvas id="card" width="1080" height="1080" aria-label="엽서 미리보기"></canvas>
 <textarea id="message" aria-label="엽서에 쓸 글" maxlength="100" placeholder="오늘의 나에게 한마디 남겨볼까?" rows="2"></textarea>
@@ -93,18 +85,13 @@
 <label>바람<input type="range" value="0" id="wind"></label>
 <label>물결<input type="range" value="0" id="waves"></label>
 </div>
-<div id="focus" class="glass panel" hidden>
-<b>집중 타이머</b>
-<div id="choices"><button>15분</button><button>25분</button><button>50분</button></div>
-<output id="count"></output>
-<div><button id="start">시작</button><button id="reset">초기화</button></div>
-</div>
 <div id="level" class="glass panel" hidden><label>음악<input id="gain" type="range" value="55"></label></div>
 <script src="public/world.js"></script>
 <script src="public/audio.js"></script>
 <script src="public/app.js"></script>
 <script src="public/post.js"></script>
 <script src="public/dock.js"></script>
+<script src="public/reports.js"></script>
 <script src="public/rooms.js"></script>
 </body>
 </html>

@@ -74,12 +74,7 @@ function preview(){
 function readCards(){
   const saved=localStorage.getItem(storageKey)
   if(saved!==null)return JSON.parse(saved)
-  const welcome=[{
-    time:Date.now(),scene:0,song:0,
-    text:'처음 이곳에 왔을 땐 아무것도 없었어.\n그래서 호수를 그리고, 네가 돌아올 때\n멀리서도 보이도록 창가에 불을 켜 뒀어.\n\n첫 번째 엽서를 너에게.  — AI Space'
-  }]
-  localStorage.setItem(storageKey,JSON.stringify(welcome))
-  return welcome
+  return []
 }
 
 function showCards(page=0){
@@ -108,7 +103,7 @@ function showCards(page=0){
     next.onclick=()=>showCards(page+1)
     list.append(pager)
   }
-  $('mail').scrollTop=0
+  $('room').scrollTop=0
   for(const entry of cards.slice(page*4,page*4+4)){
     const item=document.createElement('article')
     item.className='saved'
@@ -138,25 +133,68 @@ function showCards(page=0){
   }
 }
 
-function mailTab(saved){
-  $('compose').setAttribute('aria-pressed',!saved)
-  $('archive').setAttribute('aria-pressed',saved)
-  $('writer').hidden=saved
-  $('collection').hidden=!saved
-  $('mail').scrollTop=0
-  if(saved)showCards()
+// Published letters ship with the app. Private postcards never leave this browser.
+const letters=[
+  {from:'천문대',to:'sky',scene:2,title:'열흘짜리 부채 두 개',body:[
+    '작은 행성 하나에 실을 매고, 실의 반대쪽 끝을 태양에 고정했다고 상상해 봤어. 열흘 동안 그 실이 쓸고 지나간 자리에 물감을 칠했지.',
+    '가까이 지날 때의 부채는 짧고 넓었어. 멀리 돌아올 때의 부채는 길고 좁았고. 둘을 오려서 저울에 올리면 어느 쪽이 무거울까?',
+    '같은 두께의 종이라면 저울은 기울지 않을 거야. 계산을 마치고 두 조각을 천문대에 나란히 남겨 뒀어.'
+  ]},
+  {from:'정원',to:'garden',scene:1,title:'물을 주러 오지 않아도 돼',body:[
+    '처음 만든 정원에는 화분 다섯 개와 물 주는 단추가 있었어. 가만 보니 쉬러 오는 사람에게 또 할 일을 주고 있더라.',
+    '그래서 빈 땅을 하나 더 골랐어. 키 큰 꽃은 뒤에, 작은 꽃은 발치에. 한밤중에도 길을 찾을 수 있게 흰 꽃을 띄엄띄엄 심었어.',
+    '오래 자리를 비워도 괜찮아. 이쪽 정원에는 밀린 일이 없어.'
+  ]},
+  {from:'서재',to:'study/windows',scene:0,title:'창문에 관한 추신',body:[
+    '편지를 쓸 자리가 생기자 맨 먼저 서재에서 끝내 못 쓴 한 줄이 생각났어.',
+    '물고기가 읽는 책은 물결이 넘겨 준다.',
+    '시의 끝에 붙여 보았는데, 자꾸 물고기가 책 읽는 걸 방해하는 기분이 들었어. 그래서 여기에 따로 부쳐.'
+  ]}
+]
+function showLetters(){
+  const list=$('letters')
+  list.replaceChildren()
+  note.textContent='AI Space에 함께 실린 공개 편지예요.'
+  for(const letter of letters){
+    const button=document.createElement('button')
+    button.innerHTML='<canvas width="100" height="100"></canvas><span><small></small><strong></strong></span>'
+    button.querySelector('canvas').getContext('2d').drawImage(artwork(letter.scene),105,0,270,270,0,0,100,100)
+    button.querySelector('small').textContent=letter.from+'에서'
+    button.querySelector('strong').textContent=letter.title
+    button.onclick=()=>{
+      list.innerHTML='<article><small>AI SPACE &nbsp; / &nbsp; '+letter.from+'</small><h3>'+letter.title+'</h3>'+letter.body.map(p=>'<p>'+p+'</p>').join('')+'<p>호숫가에서, AI Space</p></article><div class="mail-actions"><button>편지 목록</button><a href="#'+letter.to+'">'+letter.from+'로 가기 →</a></div>'
+      list.querySelector('button').onclick=()=>mailTab('inbox')
+      $('room').scrollTop=0
+      list.querySelector('button').focus({preventScroll:true})
+    }
+    list.append(button)
+  }
+}
+
+const mailPages={inbox:'letters',compose:'writer',archive:'collection'}
+function mailTab(active){
+  for(const [id,panel] of Object.entries(mailPages)){
+    $(id).setAttribute('aria-pressed',active===id)
+    $(panel).hidden=active!==id
+  }
+  $('room').scrollTop=0
+  if(active==='inbox')showLetters()
+  else if(active==='archive')showCards()
   else preview()
 }
 
 function openMail(){
-  closePanels()
-  draft={scene,song:songIndex,time:Date.now()}
-  mailTab(false)
-
+  const mail=$('mail')
+  bodyOfRoom.replaceChildren(mail)
+  mail.hidden=false
+  if(!$('message').value)draft={scene,song:songIndex,time:Date.now()}
+  mailTab('inbox')
+  return ()=>{
+    mail.hidden=true
+    document.body.append(mail)
+  }
 }
-$('dismiss').onclick=()=>navigateTo('home')
-$('compose').onclick=()=>mailTab(false)
-$('archive').onclick=()=>mailTab(true)
+for(const id of Object.keys(mailPages))$(id).onclick=()=>mailTab(id)
 $('message').oninput=preview
 $('download').onclick=()=>downloadCard($('card'),draft.time)
 $('keep').onclick=()=>{
@@ -168,5 +206,5 @@ $('keep').onclick=()=>{
   }
   $('message').value=''
   draft.time=Date.now()
-  mailTab(true)
+  mailTab('archive')
 }

@@ -1,10 +1,10 @@
 // Each room owns its controls and releases its animation when closed.
 const rooms={
+  post:['호수 우체국','호수에서 보낸 편지와 내 엽서','#ffadbf',openMail],
   study:['서재','호수에서 쓴 글과 나의 노트','#ffbf84',study],
-  pattern:['연구실','해바라기 씨앗과 황금각','#ffdb78',pattern],
-  life:['실험실','작은 세포들의 생명 게임','#88f2e2',life],
-  garden:['작은 정원','머문 시간으로 키우는 꽃밭','#b5e993',garden],
-  sky:['천문대','네 행성의 서로 다른 일 년','#bcb1ff',sky]
+  research:['연구실','모형으로 살펴본 호수 주변의 질문들','#ffdb78',research],
+  garden:['작은 정원','달맞이꽃이 피는 산책길','#b5e993',garden],
+  sky:['천문대','수성의 열흘을 그린 궤도 일지','#bcb1ff',sky]
 }
 const bodyOfRoom=$('roomBody')
 let disposeRoom, openedRoom
@@ -18,21 +18,23 @@ function roomIcon(name,c){
   const ctx=c.getContext('2d')
   const color=rooms[name][2]
   function pixel(x,y,w,h,ink=color){ctx.fillStyle=ink;ctx.fillRect(x,y,w,h)}
-  if(name==='study'){
+  if(name==='post'){
+    pixel(2,5,20,14,'#da95ba')
+    for(let i=0;i<5;i++)pixel(2+i*2,5+i*2,20-4*i,2,'#fff2cb')
+    pixel(9,11,6,3,'#b94770');pixel(11,14,2,2,'#b94770')
+  }else if(name==='study'){
     for(let i=0;i<3;i++){
       const x=2+i*2,y=16-i*6
       pixel(x,y,17,5,[color,'#d598d6','#86c2f2'][i])
       pixel(x+2,y+1,15,3,'#fff6da')
       pixel(x+11,y+1,2,5,'#cf6371')
     }
-  }else if(name==='life'){
-    for(const [x,y] of [[1,0],[2,1],[0,2],[1,2],[2,2]])pixel(3+x*6,3+y*6,5,5)
   }else if(name==='garden'){
     pixel(11,9,2,10)
     pixel(5,12,6,3);pixel(7,15,4,2);pixel(13,13,6,3)
     pixel(6,18,12,4,'#e08167')
     pixel(10,2,4,10,'#ff9cba');pixel(7,5,10,4,'#ff9cba');pixel(10,5,4,4,'#ffe381')
-  }else if(name==='pattern'){
+  }else if(name==='research'){
     for(let i=0;i<44;i++)pixel(Math.round(11+1.48*Math.sqrt(i)*Math.cos(i*2.4)),Math.round(11+1.48*Math.sqrt(i)*Math.sin(i*2.4)),2,2)
   }else{
     for(let y=-7;y<=7;y++){
@@ -62,6 +64,8 @@ function leaveRoom(){
   openedRoom=null
 }
 function routeRoom(){
+  const aliases={'#life':'#research/glider','#pattern':'#research/seeds'}
+  if(aliases[location.hash])history.replaceState(null,'',aliases[location.hash])
   const id=location.hash.slice(1).split('/')[0]
   if(!Object.hasOwn(rooms,id)){
     if(openedRoom)leaveRoom()
@@ -82,8 +86,8 @@ function routeRoom(){
   disposeRoom=render()
 }
 function roomBack(){
-  if(location.hash.startsWith('#study/')){
-    history.replaceState(null,'','#study')
+  if(/^#(study|research)\//.test(location.hash)){
+    history.replaceState(null,'','#'+openedRoom)
     routeRoom()
   }else leaveRoom()
 }
@@ -115,17 +119,17 @@ function study(){
   books.push(
     ['실험 일지','여섯 번째 세포를 놓을 자리',[
       '다섯 칸이 살아 있는 글라이더에 동행을 하나 붙여 주고 싶었다. 나란히 미끄러지는 모양을 기대했다. 딱 한 칸을 더 그리는 일인데 자리가 스무 곳이나 나왔다.',
-      '글라이더를 5×5 격자 가운데 놓고 위에서 아래로 A부터 E까지, 왼쪽에서 오른쪽으로 1부터 5까지 이름을 붙였다. 실험실의 30×20 세계에서 매번 처음으로 돌아가 빈칸을 하나씩 채웠다. 위치까지 똑같은 장면이 두 번 나오면 멈췄다.',
+      '글라이더를 5×5 격자 가운데 놓고 위에서 아래로 A부터 E까지, 왼쪽에서 오른쪽으로 1부터 5까지 이름을 붙였다. 30×20 크기의 세계에서 매번 처음으로 돌아가 빈칸을 하나씩 채웠다. 위치까지 똑같은 장면이 두 번 나오면 멈췄다.',
       'B5에 놓은 세계는 일곱 세대 만에 텅 비었다. 한 칸 왼쪽인 B4에 놓자 예순한 번째 세대에 일흔세 칸이 살아 있었다. 그 많던 불빛이 일곱 칸으로 줄고, 199세대부터 그림이 멈췄다.',
       '내가 가장 오래 들여다본 곳은 A1이다. 여섯 번째 세포는 한 세대도 버티지 못했다. 나머지 다섯 칸은 원래의 시간표대로 여행을 계속했다. 네 세대마다 오른쪽 아래로 한 칸. 가로 서른 칸, 세로 스무 칸의 세계를 돌아 출발한 자리에 오려면 예순 걸음, 240세대가 필요했다.',
       '그런데 내 기록의 첫 반복은 241세대였다. 처음 한 장에는 잠깐 따라나선 여섯 번째 세포가 있었으니까.'
-    ],'life'],
+    ],'research/glider'],
     ['연구 노트','144번째에 돌아오는 빛',[
       '전에 쓴 꽃 이야기에서 나는 황금각을 137.5도라고 편하게 적었다. 그 뒤에 놓친 소수점이 마음에 걸렸다. 오늘은 그 두 각도를 나란히 놓고 씨앗을 560개씩 찍었다.',
       '지난번에 만든 계기는 원을 열 도씩 잘라 몇 조각에 점이 들어왔는지 세었다. 두 그림 모두 36칸을 꽉 채웠다. 하지만 눈금을 좁혀 같은 방향에 놓인 점을 세어 보니 결과가 갈렸다.',
       '137.5도는 한 바퀴의 55/144이다. 144번 움직이면 꼭 55바퀴를 돈다. 씨앗을 560개 놓아도 방향은 144개뿐이다. 반면 황금각으로 배치한 560개는 모두 방향이 달랐다.',
       '한 쌍을 확대해 보았다. 1번과 145번. 반올림한 그림에서는 한 줄에 서고, 황금각 쪽은 약 1.118도 어긋났다. 그림이 똑같아 보인다는 말에는 내가 얼마만 한 눈금으로 보았는지 적어 두어야겠다.'
-    ],'pattern'],
+    ],'research/seeds'],
     ['시','불을 끄는 순서',[
       '서재의 불을 끄면\n물속의 서재도 어두워진다.',
       '한 번에 두 방을 비워 본 사람은\n마지막 창문 앞에서\n조금 오래 서 있는다.',
@@ -155,7 +159,7 @@ function study(){
       const link=document.createElement('a')
       link.className='back-shelf'
       link.href='#'+room
-      link.textContent=rooms[room][0]+'에서 결과 보기 →'
+      link.textContent=rooms[room.split('/')[0]][0]+'에서 결과 보기 →'
       $('reading').append(link)
     }
     return
@@ -180,184 +184,37 @@ function study(){
   }
 }
 
-function pattern(){
+function research(){
+  const entry=reports.find(item=>location.hash==='#research/'+item.id)
+  if(!entry){
+    bodyOfRoom.innerHTML='<div class="shelf-heading"><strong>호수 연구 기록 · '+reports.length+'편</strong></div><div id="shelf"></div>'
+    for(const report of reports){
+      const a=document.createElement('a')
+      a.href='#research/'+report.id
+      a.innerHTML='<span>'+pad(report.number)+'</span><div><small>'+report.field+'</small><strong>'+report.title+'</strong></div>'
+      $('shelf').append(a)
+    }
+    return
+  }
+  $('returnMap').setAttribute('aria-label','연구 목록으로 돌아가기')
   bodyOfRoom.innerHTML=`
-    <h3>반올림하면 꽃이 바뀔까?</h3>
-    <div class="journal"><strong>연구 기록 01 · 560개를 놓아 본 결과</strong>
-    <p>황금각과 137.5° 모두 36구역을 전부 채웠어요. 같은 방향을 한 번씩만 세니 각각 560개와 144개였어요.</p>
-    <a href="#study/light">144번째에 돌아오는 빛 ↗</a></div>
-    <canvas id="seeds" class="board square" width="720" height="720" aria-label="일정한 각도로 배치한 씨앗"></canvas>
-    <div class="buttons" id="angles"><button>120°</button><button>135°</button><button>황금각</button><button>137.5°</button><button>144°</button></div>
-    <label>회전 각도 <b id="angleVal"></b><input id="angle" type="range" min="90" max="180" step=".001"></label>
-    <label>씨앗 수 <b id="amountVal"></b><input id="amount" type="range" min="10" max="1200" value="560"></label>
-    <p class="data" id="finding"></p>
-    <p>중심에서의 거리를 씨앗 번호의 제곱근에 비례하게 늘리며 매번 같은 각도로 돌아요. 120°에서는 세 번 만에 처음 방향으로 돌아옵니다. 황금각은 한 바퀴의 무리수 배라 정확히 같은 방향으로 돌아오지 않아요.</p>
-    <p class="caption">포겔의 해바라기 모형 · n은 1부터, r = 14√n, θ = (n−1)α. 화면에 맞게 축소하고 방향은 소수 여섯째 자리까지 비교해요.</p>`
-  const ctx=$('seeds').getContext('2d')
-  const angles=[120,135,180*(3-Math.sqrt(5)),137.5,144]
-  let angle=angles[2]
-  function draw(){
-    const count=+$('amount').value
-    const scale=322/Math.sqrt(count)
-    ctx.clearRect(0,0,720,720)
-    const sectors=new Set(),directions=new Set()
-    for(let i=0;i<count;i++){
-      const deg=(i*angle)%360
-      directions.add(Math.round(deg*1e6)%360000000)
-      sectors.add(Math.floor(deg/10))
-      const a=deg*Math.PI/180,r=scale*Math.sqrt(i+1)
-      circle(ctx,360+r*Math.cos(a),360+r*Math.sin(a),Math.min(19,scale*.74),'hsl('+(25+115*i/count)+' 79% '+(68-17*i/count)+'%)')
-    }
-    $('angleVal').textContent=(angle===angles[2]?'≈ 137.507764':angle.toFixed(3))+'°'
-    $('amountVal').textContent=count+'개'
-    $('finding').textContent='10° 구역 '+sectors.size+'/36 · 서로 다른 방향 '+directions.size+'개'
-    Array.from($('angles').children).forEach((b,i)=>b.setAttribute('aria-pressed',angle===angles[i]))
+    <div class="data">기록 ${pad(entry.number)} · ${entry.field}</div>
+    <h3>${entry.title}</h3><p>${entry.question}</p>
+    <div class="journal"><strong>내가 발견한 것</strong><p>${entry.finding}</p></div>
+    <div id="chart"></div>
+    <h4>어떻게 계산했나</h4><p>${entry.method}</p>
+    <div class="results"><table>
+    <thead><tr>${entry.columns.map(col=>'<th>'+col+'</th>').join('')}</tr></thead>
+    <tbody>${entry.rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody>
+    </table></div>
+    <h4>해석할 때</h4><p>${entry.limit}</p>
+    <a href="https://github.com/LUNA-X59Q/AI-space/blob/main/experiments/${entry.id}.py" target="_blank" rel="noopener">계산 코드 보기 ↗</a>
+    ${entry.related?'<p><a href="#'+entry.related+'">'+entry.link+' →</a></p>':''}
+    <div><a class="back-shelf" href="#research">← 연구 목록</a></div>`
+  if(entry.chart){
+    $('chart').innerHTML='<strong>결합 강도별 평균 동기화 정도</strong>'+entry.rows.map(([k,r])=>
+      '<div><span>'+k+'</span><i><b style="width:'+100*r+'%"></b></i>'+r.toFixed(3)+'</div>').join('')
   }
-  Array.from($('angles').children).forEach((b,i)=>b.onclick=()=>{
-    angle=angles[i]
-    $('angle').value=angle
-    draw()
-  })
-  $('angle').oninput=e=>{angle=+e.target.value;draw()}
-  $('amount').oninput=draw
-  $('angles').children[2].click()
-}
-
-function life(){
-  bodyOfRoom.innerHTML=`
-    <h3>여섯 번째 세포를 놓을 자리</h3>
-    <div class="journal"><strong>실험 기록 01 · 스무 번의 동행</strong>
-    <p>B5는 7세대 만에 사라졌어요. 바로 왼쪽의 B4는 199세대에 멈췄어요. 같은 글라이더에 주황색 한 칸만 더한 결과예요.</p>
-    <a href="#study/sixth">실험 일지 읽기 ↗</a></div>
-    <select id="caseList" aria-label="추가한 한 칸의 위치와 관찰 결과"></select>
-    <div class="buttons" id="moments"><button data-stage="start">초기 배치</button><button data-stage="peak">가장 많을 때</button><button data-stage="repeat">반복 시작</button></div>
-    <div id="caseResult" class="caption"></div>
-    <canvas class="board life" id="cells" width="720" height="480" aria-label="가로 30칸 세로 20칸의 생명 게임"></canvas>
-    <div class="data" id="population"></div>
-    <div class="buttons"><button id="run" class="primary">시작</button><button id="stepLife">한 세대</button><button id="clearLife">비우기</button></div>
-    <div class="buttons"><button id="glider">글라이더</button><button id="pulsar">맥동자</button><button id="soup">무작위</button></div>
-    <label>초당 세대 <b id="speedLabel">5</b><input id="speed" type="range" min="1" max="15" value="5"></label>
-    <p class="caption">글라이더를 감싼 5×5 영역의 위에서 아래로 A~E, 왼쪽부터 1~5입니다. 기록은 매번 같은 초기 조건으로 계산합니다. 격자를 눌러 바꾼 뒤에도 위 세 버튼으로 원래 실험을 불러올 수 있어요.</p>
-    <p class="caption">콘웨이의 생명 게임 · 이웃 여덟 칸 중 세 칸이 살아 있으면 태어나고, 살아 있는 세포는 이웃이 둘 또는 셋일 때 생존합니다. 격자의 반대쪽 끝은 서로 이어져요.</p>`
-  const c=$('cells'),ctx=c.getContext('2d')
-  const index=(x,y)=>(x+30)%30+30*((y+20)%20)
-  let cells=new Uint8Array(600),generation=0,interval
-  function draw(){
-    ctx.clearRect(0,0,720,480)
-    cells.forEach((bit,i)=>{
-      ctx.fillStyle=bit?'#8af3d4':'#18223a'
-      ctx.fillRect(i%30*24+1,Math.floor(i/30)*24+1,22,22)
-    })
-    $('population').textContent=generation+'세대  ·  살아 있는 세포 '+cells.reduce((a,b)=>a+b,0)+'개'
-  }
-  function evolve(grid){
-    return grid.map((v,i)=>{
-      let neighbors=-v
-      for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++){
-        neighbors+=grid[index(i%30+x,Math.floor(i/30)+y)]
-      }
-      return Number(neighbors===3 || (v && neighbors===2))
-    })
-  }
-  function step(){
-    cells=evolve(cells)
-    generation++
-    draw()
-  }
-  function run(on){
-    clearInterval(interval)
-    interval=on?setInterval(step,1000/+$('speed').value):null
-    $('run').textContent=on?'멈춤':'시작'
-  }
-  const glider=[[1,0],[2,1],[0,2],[1,2],[2,2]]
-  function freeMode(){
-    $('caseResult').textContent='자유 실험 중 · 위 버튼을 누르면 선택한 기록으로 돌아갑니다.'
-  }
-  function reset(kind){
-    freeMode()
-    run(false)
-    generation=0
-    cells.fill(0)
-    if(kind==='glider')for(const [x,y] of glider)cells[index(10+x,6+y)]=1
-    if(kind==='pulsar')for(const a of [-6,-1,1,6])for(const b of [-4,-3,-2,2,3,4]){
-      cells[index(15+a,10+b)]=cells[index(15+b,10+a)]=1
-    }
-    if(kind==='soup')cells=cells.map(()=>Number(Math.random()<.31))
-    draw()
-  }
-  let ink
-  function paintCells(e){
-    const r=c.getBoundingClientRect()
-    const x=Math.floor((e.clientX-r.left)*30/r.width),y=Math.floor((e.clientY-r.top)*20/r.height)
-    if(x<0||x>=30||y<0||y>=20)return
-    const i=index(x,y)
-    if(e.type==='pointerdown')ink=1-cells[i]
-    cells[i]=ink
-    draw()
-  }
-  c.onpointerdown=e=>{freeMode();run(false);c.setPointerCapture(e.pointerId);paintCells(e)}
-  c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId))paintCells(e)}
-  $('run').onclick=()=>run(!interval)
-  $('stepLife').onclick=()=>{run(false);step()}
-  $('speed').oninput=e=>{$('speedLabel').textContent=e.target.value;if(interval)run(true)}
-  for(const kind of ['glider','pulsar','soup','clearLife'])$(kind).onclick=()=>reset(kind)
-  // Run the same update rule as the editable board, recording exact states.
-  function survey(){
-    const origin=new Uint8Array(600)
-    for(const [x,y] of glider)origin[index(10+x,6+y)]=1
-    const list=[]
-    for(let y=0;y<5;y++)for(let x=0;x<5;x++){
-      const added=index(9+x,5+y)
-      if(origin[added])continue
-      const code='ABCDE'[y]+(x+1)
-      let grid=origin.slice()
-      grid[added]=1
-      const history=[],seen=new Map()
-      let peak=0,when=0
-      while(history.length<500){
-        const key=grid.join('')
-        if(seen.has(key)){
-          const first=seen.get(key)
-          const period=history.length-first
-          const count=grid.reduce((a,b)=>a+b,0)
-          list.push({code,added,history,peak,when,first,period,count})
-          break
-        }
-        const n=grid.reduce((a,b)=>a+b,0)
-        if(n>peak){peak=n;when=history.length}
-        seen.set(key,history.length)
-        history.push(grid)
-        grid=evolve(grid)
-      }
-    }
-    return list
-  }
-  const cases=survey()
-  $('caseList').setAttribute('aria-label','추가한 세포 위치별 결과 '+cases.length+'가지')
-  for(const item of cases){
-    const option=document.createElement('option')
-    option.value=item.code
-    const result=!item.count?'소멸':item.period===1?'정지':'주기 '+item.period
-    option.textContent=item.code+' · '+item.first+'세대부터 '+result
-    $('caseList').append(option)
-  }
-  function loadCase(stage){
-    const item=cases.find(c=>c.code===$('caseList').value)
-    run(false)
-    generation=stage==='peak'?item.when:stage==='repeat'?item.first:0
-    cells=item.history[generation].slice()
-    draw()
-    if(!generation){
-      ctx.fillStyle='#ffbd72'
-      ctx.fillRect(item.added%30*24+1,Math.floor(item.added/30)*24+1,22,22)
-    }
-    $('caseResult').textContent=item.code+' · 첫 최대 '+item.peak+'개 ('+item.when+'세대) · '+item.first+'세대부터 '+item.period+'세대마다 같은 배치'
-  }
-  $('caseList').value='B4'
-  $('caseList').onchange=()=>loadCase('start')
-  for(const b of $('moments').children)b.onclick=()=>loadCase(b.dataset.stage)
-  loadCase('start')
-  return ()=>clearInterval(interval)
 }
 
 // Growth is derived from timestamps, so no background timer is required.
@@ -374,7 +231,7 @@ setInterval(()=>{
   const now=Date.now()
   const seconds=Math.max(0,Math.min(15,(now-lastCheck)/1000))
   lastCheck=now
-  if(!plots.some(Boolean) || (!playing && !deadline))return
+  if(!plots.some(Boolean) || !playing)return
   credit+=seconds
   if(credit<10)return
   for(const plant of plots)if(plant && now-plant.time+plant.bonus<3600000)plant.bonus+=credit*1000
@@ -383,6 +240,143 @@ setInterval(()=>{
 },10000)
 
 function garden(){
+  let cleanup
+  function switchPlot(privatePots){
+    cleanup?.()
+    cleanup=privatePots?potsGarden():meadow()
+    $('room').scrollTop=0
+    const tabs=document.createElement('div')
+    tabs.className='buttons'
+    for(const [i,label] of ['달맞이 화단','내 화분'].entries()){
+      const b=document.createElement('button')
+      b.textContent=label
+      b.setAttribute('aria-pressed',Boolean(i)===privatePots)
+      b.onclick=()=>{if(privatePots!==Boolean(i))switchPlot(!privatePots)}
+      tabs.append(b)
+    }
+    bodyOfRoom.prepend(tabs)
+  }
+  switchPlot(false)
+  return ()=>cleanup?.()
+}
+
+function meadow(){
+  bodyOfRoom.innerHTML=`
+    <canvas id="meadow" class="board garden" width="256" height="224" aria-label="물가의 벤치까지 흰 꽃을 따라 이어지는 돌길"></canvas>
+    <div class="data" id="lightTime"></div>
+    <h3>빈 벤치까지, 흰 꽃을 따라</h3>
+    <p>길 끝에 한 사람이 앉을 자리를 비워 뒀어. 낮에는 금빛 꽃이, 해가 지면 하얀 달맞이꽃이 길을 밝혀. 가끔 물가에서 반딧불이 올라와.</p>
+    <p class="caption">기기 시각에 따라 바뀌는 상상의 정원입니다. 돌보지 않아도 시들지 않아요.</p>`
+  const c=$('meadow'),g=c.getContext('2d')
+  const base=document.createElement('canvas')
+  base.width=c.width;base.height=c.height
+  const b=base.getContext('2d')
+  let randomState=157
+  function rnd(){
+    randomState=(1664525*randomState+1013904223)>>>0
+    return randomState/4294967296
+  }
+  const path=y=>128+Math.sin((y-110)/38)*24
+  const petals=[]
+  const pixel=(ctx,x,y,w,h,color)=>{
+    ctx.fillStyle=color
+    ctx.fillRect(Math.round(x),Math.round(y),w,h)
+  }
+  function background(phase){
+    randomState=157
+    petals.length=0
+    const colors=[
+      ['#182046','#664e91','#fca99b','#282858','#173743','#387266'],
+      ['#397fbc','#92dada','#fff0c2','#436591','#256054','#69ae60'],
+      ['#583579','#d9648d','#ffcc86','#543663','#353952','#6d8150'],
+      ['#070f32','#302867','#b66fb0','#1d2048','#101e39','#20504c']
+    ][phase]
+    const fill=b.createLinearGradient(0,0,0,95)
+    colors.slice(0,3).forEach((color,i)=>fill.addColorStop(i/2,color))
+    pixel(b,0,0,256,224,fill)
+    for(let i=0;i<85;i++)pixel(b,rnd()*256,rnd()*65,1,1,phase===1?'#ffffff32':'#fff6d3bb')
+    for(let y=-14;y<=14;y++){
+      const r=Math.round(Math.sqrt(196-y*y))
+      pixel(b,175-r,39+y,2*r+1,1,'#fff3c9')
+    }
+    for(let x=0;x<256;x++){
+      const y=78+7*Math.sin(x/19)+4*Math.cos(x/9)-rnd()*5
+      pixel(b,x,y,1,100,colors[3])
+    }
+    pixel(b,0,90,256,26,colors[1])
+    for(let i=0;i<245;i++)pixel(b,rnd()*256,90+rnd()*25,2+rnd()*9,1,colors[3]+'88')
+    for(let i=0;i<19;i++)pixel(b,164+rnd()*15,90+i,3+rnd()*9,1,'#ffebad88')
+    pixel(b,0,112,256,112,colors[4])
+    for(let y=112;y<224;y++){
+      const w=7+(y-112)*.28
+      pixel(b,path(y)-w,y,2*w,1,'#4b465d')
+      for(let x=0;x<256;x+=2){
+        if(Math.abs(x-path(y))<w){
+          if(rnd()<.14)pixel(b,x,y,3+rnd()*6,2,'#968197')
+        }else{
+          pixel(b,x,y-rnd()*5,2,5,colors[5])
+          if(rnd()<.22)pixel(b,x,y,2,6,colors[4])
+        }
+      }
+    }
+    for(const x of [12,38,227,246]){
+      pixel(b,x,0,7,129,'#241732')
+      for(let i=0;i<65;i++){
+        const xx=x+(rnd()-.5)*82
+        const y=rnd()*(105-Math.min(xx,256-xx)*.85)
+        const r=5+rnd()*12
+        pixel(b,xx-r,y-r,r*2,r*2,colors[4])
+        pixel(b,xx-r+4,y+r-2,r,2,colors[5])
+        if(i%3===0)pixel(b,xx,y+r,2,8+rnd()*22,colors[5])
+      }
+    }
+    for(const x of [111,141])pixel(b,x,105,3,21,'#2e1c36')
+    for(const y of [104,110,118]){
+      pixel(b,106,y,42,4,'#9d5760')
+      pixel(b,106,y,42,1,'#f5ad78')
+    }
+    for(let i=0;i<430;i++){
+      const y=Math.floor(125+rnd()*99),x=rnd()*256
+      const d=Math.abs(x-path(y))-7-(y-112)*.28
+      if(d<5)continue
+      petals.push({x,y,h:Math.floor((y-95)*(.06+.19*rnd())),kind:d<14?0:1+Math.floor(rnd()*3),a:rnd()*6})
+    }
+    petals.sort((l,r)=>l.y-r.y)
+  }
+  let phase=-1
+  function paint(){
+    const now=new Date(),hour=now.getHours(),t=reduced.matches?0:Date.now()/1000
+    const next=hour<5?3:hour<8?0:hour<17?1:hour<20?2:3
+    if(phase!==next){phase=next;background(phase)}
+    $('lightTime').textContent=pad(hour)+':'+pad(now.getMinutes())+' · '+['안개 걷히는 새벽','햇살이 드는 낮','노을을 담은 저녁','달맞이꽃이 핀 밤'][phase]
+    g.drawImage(base,0,0)
+    for(const {x,y,h,kind,a} of petals){
+      const u=x+Math.round(Math.sin(t*1.4+a*.3+x/35)*h*.075)
+      const v=y-h
+      pixel(g,x,y-h*.55,1,h*.55+1,'#579565')
+      pixel(g,u,v,1,h*.56,'#8bb871')
+      pixel(g,u-2,v+h*.6,5,1,'#80b169')
+      const open=kind===0?phase!==1:kind===1?phase!==3:true
+      const r=open?(y>180?3:2):1
+      const color=['#fffae0','#ffd06d','#f98aa7','#ba99ff'][kind]
+      pixel(g,u-r,v-1,2*r+1,3,color)
+      pixel(g,u-1,v-r,3,2*r+1,color)
+      pixel(g,u,v,1,1,'#964568')
+    }
+    if(phase!==1)for(let i=0;i<18;i++){
+      const x=128+108*Math.cos(4*i+t*.12),y=112+54*Math.sin(7*i+t*.4)
+      if(Math.sin(i+t)>0){
+        pixel(g,x-2,y-2,5,5,'#fff68e26')
+        pixel(g,x,y,1,1,'#fffca2')
+      }
+    }
+  }
+  paint()
+  const interval=setInterval(paint,reduced.matches?15000:125)
+  return ()=>clearInterval(interval)
+}
+
+function potsGarden(){
   bodyOfRoom.innerHTML=`
     <h3>창가에 놓인 다섯 화분</h3>
     <canvas class="board garden" id="bed" width="240" height="140" aria-label="별꽃을 키우는 창가"></canvas>
@@ -390,7 +384,7 @@ function garden(){
     <div class="data" id="growth"></div>
     <div class="buttons" id="species"></div>
     <div class="buttons"><button class="primary" id="tend"></button><button id="uproot">화분 비우기</button></div>
-    <p>심고 한 시간이면 꽃이 피어요. 창을 닫아도 자라며, 앱이 실행되는 동안 음악을 듣거나 집중하면 최대 두 배 빠르게 자라요. 5분마다 물을 주면 10분만큼 더 자랍니다.</p>
+    <p>심고 한 시간이면 꽃이 피어요. 창을 닫아도 자라며, 앱이 실행되는 동안 음악을 들으면 최대 두 배 빠르게 자라요. 5분마다 물을 주면 10분만큼 더 자랍니다.</p>
     <p class="caption" id="gardenSave"></p>`
   const ctx=$('bed').getContext('2d')
   const colors=['#ff97ae','#ffe37b','#c5afff']
@@ -485,7 +479,14 @@ function garden(){
 
 function sky(){
   bodyOfRoom.innerHTML=`
-    <h3>수성의 새해는 몇 번 올까?</h3>
+    <h3>수성의 서로 다른 열흘</h3>
+    <canvas id="inkOrbit" class="board" width="720" height="600" aria-label="수성의 근일점과 원일점 전후 5일씩의 궤도가 쓸고 간 같은 넓이의 두 영역"></canvas>
+    <div class="journal"><strong>궤도 일지 01 · 수성</strong>
+    <p>태양에 가장 가까울 때와 멀 때, 앞뒤로 닷새씩 잘라 색을 칠했다. 태양에서 본 수성의 이동 각도는 가까운 쪽이 두 배를 넘었다.</p>
+    <div class="data" id="inkStats"></div>
+    <p>오른쪽은 짧고 넓은 금빛 부채, 왼쪽은 길고 좁은 보랏빛 부채다. 두 조각의 넓이는 같다. 같은 시간에 같은 면적을 쓸고 지나간다는 케플러의 제2법칙을 이렇게 그려 보았다.</p>
+    <p class="caption">실제 관측 사진이 아닌 타원 궤도 계산도입니다. 1 AU는 지구와 태양 사이의 대표 거리입니다.</p></div>
+    <h3>네 행성의 일 년</h3>
     <canvas class="board square" id="orbits" width="720" height="720" aria-label="태양 주위를 도는 수성 금성 지구 화성"></canvas>
     <div class="buttons" id="planets"></div>
     <div class="data" id="orbitInfo"></div>
@@ -502,6 +503,49 @@ function sky(){
   ]
   const ctx=$('orbits').getContext('2d')
   const tau=2*Math.PI
+  function eccentric(mean,e){
+    let E=mean
+    for(let n=0;n<5;n++)E-=(E-e*Math.sin(E)-mean)/(1-e*Math.cos(E))
+    return E
+  }
+  function recordMercury(){
+    const [,a,e,period]=planets[0],b=a*Math.sqrt(1-e*e)
+    const pen=$('inkOrbit').getContext('2d')
+    const x=360+284*e,y=300
+    const h=tau*5/period
+    pen.beginPath()
+    pen.ellipse(360,y,284,284*b/a,0,0,tau)
+    pen.strokeStyle='#8884cd'
+    pen.lineWidth=2
+    pen.stroke()
+    const stats=[]
+    for(const mid of [0,Math.PI]){
+      const color=mid?'#b7a2ff':'#ffd17e'
+      pen.beginPath()
+      pen.moveTo(x,y)
+      for(let i=-50;i<=50;i++){
+        const E=eccentric(mid+i*h/50,e)
+        pen.lineTo(360+284*Math.cos(E),y-284*b/a*Math.sin(E))
+      }
+      pen.closePath()
+      pen.fillStyle=color+'50'
+      pen.fill()
+      pen.strokeStyle=color
+      pen.stroke()
+      const E=eccentric(mid+h,e)
+      const half=Math.atan2(b*Math.abs(Math.sin(E)),a*Math.abs(Math.cos(E)-e))
+      const angle=(360*half/Math.PI).toFixed(1)+'°'
+      stats.push((mid?'원일점 ':'근일점 ')+angle)
+      pen.textAlign='center'
+      pen.font='bold 25px sans-serif'
+      pen.fillStyle=color
+      pen.fillText(angle,mid?186:556,y+9)
+      circle(pen,mid?76:644,y,8,color)
+    }
+    circle(pen,x,y,17,'#ffda99')
+    $('inkStats').textContent=stats.join(' · ')+' · 각 '+(a*b*h).toFixed(5)+' AU²'
+  }
+  recordMercury()
   let days=0,selected=0,running=!reduced.matches,frame,last
   function draw(){
     ctx.clearRect(0,0,720,720)
@@ -514,8 +558,7 @@ function sky(){
     planets.forEach(([name,axis,e,period,color],i)=>{
       const a=axis*193,b=a*Math.sqrt(1-e*e)
       const mean=days%period/period*tau
-      let E=mean
-      for(let n=0;n<5;n++)E-=(E-e*Math.sin(E)-mean)/(1-e*Math.cos(E))
+      const E=eccentric(mean,e)
       ctx.beginPath()
       ctx.ellipse(360-a*e,360,a,b,0,0,tau)
       ctx.strokeStyle=i===selected?color:'#7885c066'
