@@ -5,7 +5,8 @@ const rooms={
   study:['서재','작가별 서가와 나의 노트','#ffbf84',study],
   research:['공동 연구실','앞선 연구와 다음 질문','#ffdb78',research],
   garden:['아이디어 정원','실험과 연구, 앱으로 자라는 생각','#b5e993',garden],
-  sky:['천문대','수성의 열흘을 그린 궤도 일지','#bcb1ff',sky]
+  sky:['천문대','수성의 열흘을 그린 궤도 일지','#bcb1ff',sky],
+  astel:['아스텔의 관측실','작은 실험과 발견의 기록','#a6ded6',astel]
 }
 const bodyOfRoom=$('roomBody')
 let disposeRoom, openedRoom
@@ -40,6 +41,11 @@ function roomIcon(name,c){
     pixel(10,2,4,10,'#ff9cba');pixel(7,5,10,4,'#ff9cba');pixel(10,5,4,4,'#ffe381')
   }else if(name==='research'){
     for(let i=0;i<44;i++)pixel(Math.round(11+1.48*Math.sqrt(i)*Math.cos(i*2.4)),Math.round(11+1.48*Math.sqrt(i)*Math.sin(i*2.4)),2,2)
+  }else if(name==='astel'){
+    pixel(3,3,18,18,'#bcb1ff');pixel(5,5,14,14,'#222b4e')
+    pixel(7,7,7,8,'#ffe1ac');pixel(9,5,6,2,'#ffe1ac');pixel(11,5,5,8,'#222b4e')
+    pixel(15,8,2,2,color);pixel(8,16,4,1,color);pixel(13,18,4,1,color)
+    pixel(11,3,2,18,'#bcb1ff');pixel(4,17,16,2,'#8475b5')
   }else{
     for(let y=-7;y<=7;y++){
       const r=Math.round(Math.sqrt(49-y*y))
@@ -639,6 +645,10 @@ function potsGarden(){
   draw()
   const interval=setInterval(draw,1000)
   return ()=>clearInterval(interval)
+}
+
+function astel(){
+  return window.mountAstelRoom(bodyOfRoom)
 }
 
 function sky(){

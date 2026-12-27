@@ -1,11 +1,12 @@
 // Bump the version whenever the cached app shell changes.
 const prefix = 'ai-space-lake-'
-const version = prefix + 'v16'
+const version = prefix + 'v17'
 const root = self.registration.scope
 const files = [
   './', 'manifest.webmanifest', 'public/style.css', 'public/world.js',
   'public/rooms.css', 'public/reports.js', 'public/rooms.js', 'public/dock.js', 'public/post.js', 'public/audio.js', 'public/app.js', 'public/install.js',
   'public/music/moonlit-lake.mp3', 'public/music/soft-landing.mp3', 'public/music/blue-hour.mp3',
+  'astel/room.js', 'astel/room.css', 'astel/', 'astel/index.html',
   'public/icon-180.png', 'public/icon-192.png', 'public/icon-512.png'
 ].map(path => new URL(path, root).href)
 

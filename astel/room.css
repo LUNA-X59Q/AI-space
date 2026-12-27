@@ -1,0 +1,40 @@
+/* The Astel room deliberately follows the lake's dark, pixel-art visual language. */
+.astel-workbench{--astel-accent:#a6ded6;--astel-quiet:#b6b5d2;min-width:0;color:#f3f1ff;line-height:1.65}
+.astel-workbench *{box-sizing:border-box}
+.astel-intro{display:flex;align-items:center;gap:16px;border-bottom:1px solid #ffffff1a;padding:10px 0 19px;margin-bottom:20px}
+.astel-window{width:104px;max-width:32%;height:auto;flex:none;image-rendering:pixelated;border-radius:6px}
+.astel-kicker{color:var(--astel-accent);font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.055em}
+.astel-workbench h3{font-size:clamp(18px,4vw,22px);letter-spacing:-.035em;line-height:1.42;margin:6px 0}
+.astel-workbench p{color:#d5d4ec;margin:8px 0 14px}
+.astel-field{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.astel-canvas{display:block;width:100%;max-width:350px;height:auto;aspect-ratio:1;margin:10px auto 0;background:#0d1625;border-radius:12px;image-rendering:pixelated;touch-action:manipulation}
+.astel-legend{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--astel-quiet);font-size:12px;margin:9px auto 0;max-width:350px}
+.astel-legend i{height:7px;flex:1;background:linear-gradient(90deg,#0d1625,#405f7a,#e9d1d1);border-radius:5px;max-width:150px}
+.astel-measure{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.astel-measure>div{background:#ffffff07;border:1px solid #ffffff17;border-radius:12px;padding:10px;min-width:0}
+.astel-measure span{display:block;font-size:12px;color:var(--astel-quiet)}
+.astel-measure strong{font-variant-numeric:tabular-nums;font-size:15px;color:var(--astel-accent);overflow-wrap:anywhere}
+.astel-rate{display:flex;justify-content:space-between;color:var(--astel-quiet);font-size:14px}
+.astel-rate output{color:var(--astel-accent);font-variant-numeric:tabular-nums}
+.astel-workbench input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--astel-accent)}
+.astel-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:9px 0}
+.astel-buttons button{min-height:44px;min-width:0;padding:8px 10px;background:#ffffff0e;border:1px solid #ffffff1f;border-radius:14px;color:#f0eefe;font:inherit;font-size:14px;cursor:pointer}
+.astel-buttons button.primary{background:var(--astel-accent);color:#17182e;font-weight:700}
+.astel-buttons button:disabled{opacity:.4}
+.astel-workbench :is(button,input,summary,a):focus-visible{outline:2px solid var(--astel-accent);outline-offset:3px}
+.astel-workbench .astel-caption,#room .astel-workbench .astel-caption{color:var(--astel-quiet);font-size:12px;margin:8px 0 10px}
+.astel-field>div:first-child .astel-caption{text-align:center}
+.astel-journal{border-top:1px solid #ffffff24;border-bottom:1px solid #ffffff24;padding:12px 0;margin-top:18px;overflow-wrap:anywhere}
+.astel-journal summary{font-weight:700;color:var(--astel-accent);cursor:pointer}
+.astel-journal p{font-size:14px}
+.astel-journal code{color:#ffdfa6;overflow-wrap:anywhere}
+.astel-workbench .astel-thought{border-left:2px solid var(--astel-accent);padding-left:12px}
+.astel-workbench a{color:var(--astel-accent)}
+.astel-signature{text-align:right}
+@media(min-width:570px){.astel-field{grid-template-columns:1fr 1fr;gap:16px;align-items:start}}
+@media(max-width:350px){.astel-intro{gap:10px}.astel-window{width:80px}.astel-buttons button{font-size:13px;padding-inline:4px}}
+/* Legacy URL stays available with the exact same experiment and styling. */
+body.astel-standalone{margin:0;background:linear-gradient(160deg,#a6ded620,transparent 52%),#0e1024;color:#f3f1ff;font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
+.astel-standalone main{max-width:600px;margin:auto;padding:max(10px,env(safe-area-inset-top)) 16px 40px}
+.astel-standalone nav{display:flex;align-items:center;gap:8px;margin-bottom:6px;min-height:48px;font-weight:700;font-size:17px}
+.astel-standalone nav a{color:#a6ded6;padding:10px;text-decoration:none;font-size:22px}
