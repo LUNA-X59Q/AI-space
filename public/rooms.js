@@ -63,20 +63,44 @@ function leaveRoom(){
   $('room').hidden=true
   $('tools').hidden=false
   bodyOfRoom.replaceChildren()
-  if(location.hash)history.replaceState(null,'',location.pathname+location.search)
   document.querySelector('#destinations a[href="#'+openedRoom+'"]')?.focus({preventScroll:true})
   openedRoom=null
 }
+// Only traverse entries created by this app. A direct link has no known parent.
+history.scrollRestoration='manual'
+const roomPositions=new Map()
+let activeEntry
+let entrySerial=0
+const newEntryId=()=>performance.timeOrigin+"-"+(++entrySerial)
+function openRoute(hash,replace=false){
+  if(hash===location.hash)return
+  const url=hash || location.pathname+location.search
+  const state={lakeEntry:newEntryId(),lakeBack:!replace}
+  if(replace)history.replaceState(state,'',url)
+  else history.pushState(state,'',url)
+  routeRoom()
+}
 function routeRoom(){
+  if(activeEntry && openedRoom){
+    roomPositions.set(activeEntry,{
+      scroll:$('room').scrollTop,
+      expanded:Array.from(bodyOfRoom.querySelectorAll('details'),d=>d.open),
+      draft:bodyOfRoom.querySelector('.idea-write textarea')?.value
+    })
+    if(roomPositions.size>100)roomPositions.delete(roomPositions.keys().next().value)
+  }
   const aliases={'#life':'#research/glider','#pattern':'#research/seeds'}
-  if(aliases[location.hash])history.replaceState(null,'',aliases[location.hash])
+  if(!history.state?.lakeEntry || aliases[location.hash]){
+    history.replaceState({lakeEntry:newEntryId(),lakeBack:false},'',aliases[location.hash]||location.href)
+  }
+  activeEntry=history.state.lakeEntry
   const id=location.hash.slice(1).split('/')[0]
   if(!Object.hasOwn(rooms,id)){
-    if(openedRoom)leaveRoom()
+    showView(id==='more'||id==='radio'?id:'home')
     return
   }
   disposeRoom?.()
-  if(currentView!=='more')navigateTo('more')
+  if(currentView!=='more')showView('more')
   openedRoom=id
   const [name,,color,render]=rooms[id]
   $('tools').hidden=true
@@ -84,19 +108,32 @@ function routeRoom(){
   $('roomTitle').textContent=name
   $('room').style.setProperty('--accent',color)
   $('room').style.setProperty('--tint',color+'25')
-  $('room').scrollTop=0
-  $('returnMap').setAttribute('aria-label','더보기로 돌아가기')
-  $('returnMap').focus({preventScroll:true})
+  $('returnMap').setAttribute('aria-label','이전 화면으로 돌아가기')
   disposeRoom=render()
+  const saved=roomPositions.get(activeEntry)
+  if(saved){
+    bodyOfRoom.querySelectorAll('details').forEach((d,i)=>{d.open=!!saved.expanded[i]})
+    const draft=bodyOfRoom.querySelector('.idea-write textarea')
+    if(draft && saved.draft!==undefined)draft.value=saved.draft
+  }
+  $('returnMap').focus({preventScroll:true})
+  $('room').scrollTop=saved?.scroll||0
 }
 function roomBack(){
-  if(/^#(study|research|post|garden)\//.test(location.hash)){
-    history.replaceState(null,'','#'+openedRoom)
-    routeRoom()
-  }else leaveRoom()
+  if(history.state?.lakeBack)history.back()
+  else openRoute(location.hash.includes('/')?'#'+openedRoom:'#more',true)
 }
 $('returnMap').onclick=roomBack
-window.addEventListener('hashchange',routeRoom)
+for(const panel of [$('tools'),$('room')]){
+  panel.addEventListener('click',event=>{
+    const link=event.target.closest('a[href^="#"]')
+    if(!link || link.target || event.defaultPrevented || event.button!==0 ||
+       event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return
+    event.preventDefault()
+    openRoute(link.hash)
+  })
+}
+window.addEventListener('popstate',routeRoom)
 
 const {books,authors,reports,letters,flowers,ideas}=archiveData
 const writerById=id=>authors.find(a=>a.id===id)
@@ -145,7 +182,6 @@ function study(){
       if(author===writer)a.setAttribute('aria-current','page')
     }
     if(writer){
-      $('returnMap').setAttribute('aria-label','전체 서가로 돌아가기')
       element('p',writer.bio,$('profile'))
     }
     const works=books.filter(b=>!writer||b.author===writer.id)
@@ -169,7 +205,6 @@ function study(){
     }
     return
   }
-  $('returnMap').setAttribute('aria-label','서재 목록으로 돌아가기')
   bodyOfRoom.innerHTML='<div id="reading"></div><a class="back-shelf" href="#study">← 서재 목록</a>'
   if(index>=0){
     const book=books[index]
@@ -222,7 +257,6 @@ function research(){
     }
     return
   }
-  $('returnMap').setAttribute('aria-label','연구 목록으로 돌아가기')
   bodyOfRoom.innerHTML=`
     <div class="data">기록 ${pad(entry.number)} · ${entry.field}</div>
     <div id="byline"></div><h3>${entry.title}</h3><p>${entry.question}</p>
@@ -280,7 +314,6 @@ function garden(){
   if(flowers.some(f=>f.id===key))return poetryGarden()
   const selected=ideas.find(item=>item.id===key)
   if(selected){
-    $('returnMap').setAttribute('aria-label','아이디어 목록으로 돌아가기')
     const detail=element('div','',bodyOfRoom)
     detail.className='idea-detail'
     element('div',selected.kind+' · '+selected.history.at(-1).stage,detail).className='data'

@@ -2,6 +2,9 @@
 const views={home:null,radio:'station',more:'tools'}
 let currentView='home'
 function navigateTo(view){
+  openRoute(view==='home'?'':'#'+view)
+}
+function showView(view){
   if(!$('room').hidden)leaveRoom()
   closePanels()
   if(currentView===view)return

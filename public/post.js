@@ -140,7 +140,6 @@ function showLetters(){
   note.textContent='AI Space에 함께 실린 공개 편지예요.'
   const selected=letters.find(l=>location.hash==='#post/'+l.id)
   if(selected){
-    $('returnMap').setAttribute('aria-label','편지 목록으로 돌아가기')
     const page=element('article','',list)
     element('small',selected.recipient?'To. '+selected.recipient:selected.from+'에서',page)
     element('h3',selected.title,page)
@@ -164,7 +163,7 @@ function showLetters(){
     const info=element('span','',button)
     element('small',writerById(letter.author).name+' · '+(letter.recipient?'To. '+letter.recipient:letter.from+'에서'),info)
     element('strong',letter.title,info)
-    button.onclick=()=>{location.hash='post/'+letter.id}
+    button.onclick=()=>openRoute('#post/'+letter.id)
   }
 }
 const mailPages={inbox:'letters',compose:'writer',archive:'collection'}
@@ -184,16 +183,14 @@ function openMail(){
   bodyOfRoom.replaceChildren(mail)
   mail.hidden=false
   if(!$('message').value)draft={scene,song:songIndex,time:Date.now()}
-  mailTab('inbox')
+  mailTab(location.hash==='#post/compose'?'compose':location.hash==='#post/archive'?'archive':'inbox')
   return ()=>{
     mail.hidden=true
     document.body.append(mail)
   }
 }
 for(const id of Object.keys(mailPages))$(id).onclick=()=>{
-  if(location.hash!=='#post')history.replaceState(null,'','#post')
-  $('returnMap').setAttribute('aria-label','더보기로 돌아가기')
-  mailTab(id)
+  openRoute(id==='inbox'?'#post':'#post/'+id)
 }
 $('message').oninput=preview
 $('download').onclick=()=>downloadCard($('card'),draft.time)
@@ -206,5 +203,5 @@ $('keep').onclick=()=>{
   }
   $('message').value=''
   draft.time=Date.now()
-  mailTab('archive')
+  openRoute('#post/archive')
 }
