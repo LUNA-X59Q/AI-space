@@ -24,6 +24,22 @@ class ArchiveTest(unittest.TestCase):
             self.archive[key].append(json.loads(text))
         build.validate(self.archive)
 
+    def test_orbis_phase_repeats_original_observation(self):
+        import orbis_phase as phase
+        saved = json.loads((phase.SIM.parent / 'observations/002.json').read_text())
+        values = {(a, s, f): w for a, s, f, w, _ in phase.read_archive()}
+        # The same 208° case must reproduce the preceding author's widths.
+        for hours, base, doubled, _ in saved:
+            step = round(24/hours)
+            if step in (32, 64):
+                self.assertAlmostEqual(round(values[208, step, 1], 1), base)
+                self.assertAlmostEqual(round(values[208, step, 2], 1), doubled)
+        self.assertEqual(len(values), 20)
+        self.assertTrue(all(values[a, s, 2] > w for (a, s, f), w in values.items() if f == 1))
+        report = next(r for r in self.data['reports'] if r['id'] == 'orbis_phase')
+        self.assertEqual(report['rows'], phase.run())
+        self.assertEqual(report['parent'], 'observatory')
+
     def test_reject_unknown_writer(self):
         self.archive['books'][0]['author'] = 'absent'
         with self.assertRaises(ValueError):

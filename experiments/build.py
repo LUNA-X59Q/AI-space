@@ -13,8 +13,9 @@ import long_night
 import diffusion
 import diffusion_convergence
 import observatory
+import orbis_phase
 
-EXPERIMENTS = [seeds, glider, mercury, fireflies, phase_spread, long_night, diffusion, observatory, diffusion_convergence]
+EXPERIMENTS = [seeds, glider, mercury, fireflies, phase_spread, long_night, diffusion, observatory, diffusion_convergence, orbis_phase]
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'public' / 'reports.js'
 
