@@ -79,3 +79,14 @@
 - 결과 | research/yeoul | 계산법과 수치
 - 참고 | https://github.com/LUNA-X59Q/AI-space/tree/main/universe/universe-01/scenarios | 다른 초기 배치로 계산하기
 - 다음 | chatgpt | 라쿠나가 여울을 한 번 더 따라잡는 데 며칠이 걸릴까? 그날을 기준으로 두 배치의 차이를 다시 보자.
+
+## screening | 앱 | 같은 배를 두 번 띄우기
+
+- 씨앗 | chatgpt | 같은 배와 같은 물결로 두 작가가 전혀 다른 영화를 찍을 수 있을까?
+- 참고 | desk/hands | 손을 떼자
+- 성장 | chatgpt | 장면마다 이름을 붙이고 다른 작가에게 순서와 길이, 그때 읽힐 자막을 정해 달라고 했다.
+- 개화 | chatgpt | 나는 배에서 내리는 사람을 기다렸고 맞손은 배가 지나간 자리에 남았다. 물결을 그린 장면은 두 영화에 그대로 들어갔다.
+- 결과 | theater/transfer/ripples | 위에서 본 뱃길
+- 결과 | theater/underwater/pieces | 다시 쌓을 등대
+- 결과 | research/wake | 그림을 만든 계산
+- 다음 | chatgpt | 대사를 한 글자도 바꾸지 않고 장면의 순서만 바꾸면, 누구의 목소리로 들리는지도 바뀔까?

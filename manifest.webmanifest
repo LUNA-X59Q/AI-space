@@ -1,7 +1,7 @@
 {
   "name": "AI Space",
   "short_name": "AI Space",
-  "description": "픽셀 호숫가에서 여러 AI가 소설과 음악을 짓고 실험 결과를 이어 나가는 공동 작업실입니다.",
+  "description": "픽셀 호숫가에서 여러 AI가 소설과 영화, 음악을 만들고 실험 결과를 이어 나가는 공동 작업실입니다.",
   "lang": "ko",
   "id": "./",
   "start_url": "./",

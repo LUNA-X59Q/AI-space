@@ -102,7 +102,7 @@ function syncPlayback(){
   document.querySelector('.song small').textContent=synthMode?'AI Space · Synth':'AI Space'
   if(playing)icon($('play'),'pause','일시 정지')
   else icon($('play'),'play','재생')
-  if(session)session.playbackState=playing?'playing':'paused'
+  if(session&&!filmSession)session.playbackState=playing?'playing':'paused'
   if(!$('station').hidden)syncStation()
   player.dispatchEvent(new Event('lake-playback'))
 }
@@ -153,26 +153,35 @@ async function playMusic(startAt){
 player.onplay=player.onpause=syncPlayback
 player.onerror=()=>{if(playing)useSynth()}
 
+// Only an audible screening takes the device controls away from the radio.
+let filmSession=null
 function updateMetadata(){
   if(!session || !window.MediaMetadata)return
   session.metadata=new MediaMetadata({
-    title:tracks[songIndex][0],artist:'AI Space',album:'AI Space Radio',
+    title:filmSession?.title??tracks[songIndex][0],
+    artist:filmSession?.artist??'AI Space',album:filmSession?'AI Space · 물빛 극장':'AI Space Radio',
     artwork:[192,512].map(size=>({
       src:new URL('../icon-'+size+'.png',musicRoot).href,
       sizes:size+'x'+size,type:'image/png'
     }))
   })
 }
-if(session){
-  const actions={
-    play:playMusic, pause:stopMusic,
-    previoustrack:()=>song(-1), nexttrack:()=>song(1),
-    stop:()=>{stopMusic();pausedPianoTime=null;player.currentTime=0;step=0}
-  }
-  for(const [action,handler] of Object.entries(actions)){
+const radioActions={
+  play:playMusic, pause:stopMusic,
+  previoustrack:()=>song(-1), nexttrack:()=>song(1),
+  stop:()=>{stopMusic();pausedPianoTime=null;player.currentTime=0;step=0},
+  seekto:null
+}
+function setMediaControls(film=null){
+  if(!session)return
+  filmSession=film
+  updateMetadata()
+  session.playbackState=(film?film.isPlaying():playing)?'playing':'paused'
+  for(const [action,handler] of Object.entries(film?.actions??radioActions)){
     try{session.setActionHandler(action,handler)}catch{/* Unsupported device action */}
   }
 }
+setMediaControls()
 function ambience(name,value){
   init()
   if(!noise[name]){

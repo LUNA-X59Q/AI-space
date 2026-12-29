@@ -1,5 +1,8 @@
 const $=id=>document.getElementById(id)
 const icons={
+  silent:'M3 9h4l5-4v14l-5-4H3zM16 10l5 5m-5 0l5-5',
+  expand:'M4 9V4h5M15 4h5v5M4 15v5h5M15 20h5v-5',
+  shrink:'M4 9h5V4M15 4v5h5M4 15h5v5M15 20v-5h5',
   lake:'M2 15l7-10 5 7 3-4 5 7H2zM5 19h14M16 4h.1',
   radio:'M3 8h18v12H3zM4 8l13-5M7 12h3m-3 4h2M18 14a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
   grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',

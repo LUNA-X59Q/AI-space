@@ -6,11 +6,25 @@ function roomMemory(){
 }
 function pageLinks(key){
   return Object.entries(archiveData.catalog).filter(([,item])=>
-    item.links.includes(key)||key.startsWith('study/')&&item.links.some(t=>t.startsWith(key+'/p')))
+    item.links.includes(key)||/^(study|theater)\/[^/]+$/.test(key)&&item.links.some(t=>t.startsWith(key+'/')))
+}
+function linkedFilms(root,key,exclude){
+  for(const [path,record] of pageLinks(key)){
+    if(record.group==='영화'&&path!==exclude)archiveLink(root,path,'이 기록에서 이어진 영화')
+  }
+}
+async function copyPublicAddress(path,status,success){
+  const url='https://luna-x59q.github.io/AI-space/#'+path
+  try{
+    await navigator.clipboard.writeText(url)
+    status.textContent=success
+  }catch{status.textContent=url}
 }
 function archiveLink(root,key,hint){
   const point=lookupParagraph(key)
-  const record=point?{title:point.book.title+' · '+point.number+'문단',group:'서재',by:[point.book.author]}:archiveData.catalog[key]
+  const moment=locateShot(key)
+  const record=point?{title:point.book.title+' · '+point.number+'문단',group:'서재',by:[point.book.author]}:
+    moment?{title:moment.film.title+' · '+moment.shot.title,group:'장면',by:[moment.film.author]}:archiveData.catalog[key]
   const link=destination(root,'',key)
   link.className='archive-row'
   const label=element('span','',link)

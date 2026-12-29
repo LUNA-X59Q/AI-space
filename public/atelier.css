@@ -99,3 +99,11 @@
 .wallet-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
 #room .wallet-nav button{border:0;border-radius:8px;background:transparent;color:var(--accent);min-height:44px}
 .wallet-nav span{font:14px monospace;color:#c6c8dd}
+
+#room .wake-presets{display:flex;gap:8px;margin:10px 0}
+#room .wake-presets button{flex:1;font-size:13px;padding:6px 2px;color:#74f9ee}
+#room .wake-presets button+button{color:#ffc981}
+#room .wake-presets button[aria-pressed=true]{background:#74f9ee;color:#131c2c}
+#room .wake-presets button+button[aria-pressed=true]{background:#ffc981}
+.wake .plain-fold{margin-top:0}
+#room .wake .caption{margin:8px 0 0}

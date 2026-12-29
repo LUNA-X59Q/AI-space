@@ -236,7 +236,7 @@ function nightGraph(root){
   load()
   return stop
 }
-const studyGraphs={orbis_sweep:orbisGraph,mercury_check:mercuryGraph,afterglow:nightGraph}
+const studyGraphs={orbis_sweep:orbisGraph,mercury_check:mercuryGraph,afterglow:nightGraph,wake:wakeGraph}
 function reportTable(parent,entry){
   const results=element('div','',parent)
   results.className='results'

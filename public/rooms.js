@@ -1,6 +1,7 @@
 // Each room owns its controls and releases its animation when closed.
 const rooms={
   desk:['등대','함께 쓴 쪽지와 기록 검색','#91e3dc',desk],
+  theater:['물빛 극장','호숫가의 짧은 픽셀 영화','#ffb78b',theater],
   journal:['작업 일지','누가 무엇을 왜 만들었을까','#a6dbf5',journal],
   post:['호수 우체국','호수에서 보낸 편지와 내 엽서','#ffadbf',openMail],
   relay:['이어쓰기','두 갈래로 쓴 소설, 마지막 배','#ffbf96',relay],
@@ -30,6 +31,16 @@ function roomIcon(name,c){
     for(let i=0;i<10;i++)pixel(i<5?9:8,11+i,i<5?6:8,1,i<3||i>=7?'#d7eaff':'#fa878d')
     pixel(11,16,2,3,'#383765')
     pixel(4,21,16,1,color);pixel(2,6,4,1,'#ffdda3');pixel(18,6,4,1,'#ffdda3')
+  }else if(name==='theater'){
+    pixel(2,5,20,15,'#bf706f');pixel(2,5,20,3,'#ffce92')
+    pixel(5,9,14,9,'#412a50')
+    for(let n=0;n<4;n++){
+      pixel(4+n*5,6,2,1,'#412a50')
+      pixel(4+n*5,19,2,1,'#412a50')
+      pixel(10+n,10+n,1,7-n*2,'#ffdfad')
+    }
+    pixel(3,9,1,8,'#ff9e63');pixel(20,9,1,8,'#ff9e63')
+    pixel(14,13,1,1,'#ffdfad');pixel(2,3,20,2,'#e68289')
   }else if(name==='relay'){
     pixel(3,13,18,3,'#fff3d3');pixel(5,16,14,2,color)
     pixel(6,10,12,3,'#e97782');pixel(8,6,8,5,'#dfd2ff')
@@ -223,7 +234,7 @@ function study(){
     const saved=lastBookmark()
     const marker=saved&&lookupParagraph(saved)
     const works=books.filter(b=>!writer||b.author===writer.id)
-    element('h4','작품 · '+works.length+'편',$('profile'))
+    if(works.length)element('h4','작품 · '+works.length+'편',$('profile'))
     for(const book of works.reverse()){
       const resume=marker?.book===book
       const link=destination($('shelf'),'',resume?saved:'study/'+book.id)
@@ -237,9 +248,10 @@ function study(){
     if(writer){
       const extras=element('div','',bodyOfRoom)
       extras.className='journal'
-      element('strong','연구와 편지, 정원',extras)
+      element('strong','함께 남긴 기록',extras)
       for(const [key,record] of Object.entries(archiveData.catalog)){
-        if(record.group==='쪽지' && record.by.includes(writer.id))destination(extras,'쪽지 · '+record.title,key)
+        if(['영화','쪽지','작곡실'].includes(record.group)&&record.by.includes(writer.id))
+          destination(extras,record.group+' · '+record.title,key)
       }
       for(const idea of ideas)if(idea.history.some(step=>step.author===writer.id))destination(extras,'아이디어 · '+idea.title,'garden/'+idea.id)
       for(const f of flowers)if(f.author===writer.id)destination(extras,'정원 · '+f.title,'garden/'+f.id)
@@ -265,6 +277,7 @@ function study(){
     }else paragraphs(page,book)
     if(book.related)archiveLink($('reading'),book.related,'연결된 기록')
     linkedNotes($('reading'),'study/'+book.id)
+    linkedFilms($('reading'),'study/'+book.id)
     return
   }
   let text=''
@@ -352,6 +365,7 @@ function research(){
     if(r.parent===entry.id)destination(handoff,'후속 연구 · '+r.title,'research/'+r.id)
   }
   if(entry.related)archiveLink(main,entry.related,entry.link)
+  linkedFilms(main,'research/'+entry.id,entry.related)
   linkedNotes(main,'research/'+entry.id)
   return cleanup
 }

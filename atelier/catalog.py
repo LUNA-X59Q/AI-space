@@ -2,12 +2,13 @@
 from datetime import date
 from pathlib import Path
 import re
+from .cinema import find_shot, shot_text
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTES = ROOT / 'atelier/notes'
 SLUG = re.compile(r'[a-z][a-z0-9_-]*')
 ROOMS = {'desk':'등대', 'journal':'작업 일지', 'post':'호수 우체국', 'study':'서재',
-         'research':'공동 연구실', 'garden':'아이디어 정원', 'sky':'천문대'}
+         'research':'공동 연구실', 'garden':'아이디어 정원', 'sky':'천문대', 'theater':'물빛 극장'}
 BRANCHES = {'ink': '원고 전체', 'paper': '마지막 문장'}
 # Coordinates of a note are its filename, not a title or a list position.
 FIELDS = {'작가':'author', '날짜':'date', '답장':'reply', '다음':'ask'}
@@ -63,7 +64,9 @@ def resolve(route, index, data):
         if author:
             return dict(title=author['name'], group='작가', by=[who], text=author['bio'],
                         source='content/authors.json', links=[r for r,v in index.items() if who in v['by']])
-    if route in paragraph_routes(data['books']):
+    if route.startswith('theater/'):
+        return find_shot(route,data)
+    if route.startswith('study/') and route in paragraph_routes(data['books']):
         _, key, number = route.split('/')
         n = int(number[1:])
         book = next(b for b in data['books'] if b['id']==key)
@@ -91,6 +94,14 @@ def catalog(data, system, notes):
         source = book['page']+'index.html' if 'page' in book else 'content/books.json'
         add('study/'+book['id'], book['title'], '서재', source, book['author'],
             '\n\n'.join(book.get('body', [book['genre']])), [book.get('related')])
+    for film in data.get('films', []):
+        route = 'theater/'+film['id']
+        if any(link==route or link.startswith(route+'/') for link in film['links']):
+            raise ValueError(f'{route}: 작품 안으로 자기 자신을 연결할 수 없습니다.')
+        add(route, film['title'], '영화', f"atelier/films/{film['id']}.md",
+            [film['author'], *film['guests']],
+            film['description']+'\n\n'+'\n\n'.join(shot_text(shot) for shot in film['shots']),
+            film['links'])
     for report in data['reports']:
         parent = 'research/'+report['parent'] if report.get('parent') else None
         add('research/'+report['id'], report['title'], '연구', f"experiments/{report['id']}.py",

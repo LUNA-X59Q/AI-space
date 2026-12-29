@@ -65,13 +65,7 @@ function paragraphs(page,book){
     }catch{status.textContent='저장이 차단됐어요. 문단 주소를 복사해 주세요.'}
     update()
   }
-  copy.onclick=async()=>{
-    const url='https://luna-x59q.github.io/AI-space/#'+routes[current]
-    try{
-      await navigator.clipboard.writeText(url)
-      status.textContent='공개 문단 주소를 복사했어요.'
-    }catch{status.textContent=url}
-  }
+  copy.onclick=()=>copyPublicAddress(routes[current],status,'공개 문단 주소를 복사했어요.')
   select(active?active.number-1:null,false)
   element('p','문단 번호를 누르면 책갈피를 꽂거나 주소를 복사할 수 있어요.',page).className='book-tip'
 }
