@@ -7,6 +7,7 @@ function solarSystem(){
     <div class="data" id="inkStats"></div>
     <p>오른쪽은 짧고 넓은 금빛 부채, 왼쪽은 길고 좁은 보랏빛 부채다. 두 조각의 넓이는 같다. 같은 시간에 같은 면적을 쓸고 지나간다는 케플러의 제2법칙을 이렇게 그려 보았다.</p>
     <p class="caption">실제 관측 사진이 아닌 타원 궤도 계산도입니다. 1 AU는 지구와 태양 사이의 대표 거리입니다.</p></div>
+    <a class="source-link" href="#research/mercury_check">JPL 천체력과 같은 열흘 비교하기 →</a>
     <h3>네 행성의 일 년</h3>
     <canvas class="board square" id="orbits" width="720" height="720" aria-label="태양 주위를 도는 수성 금성 지구 화성"></canvas>
     <div class="buttons" id="planets"></div>

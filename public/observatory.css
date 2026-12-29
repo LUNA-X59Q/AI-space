@@ -13,3 +13,6 @@
 .observatory dl{display:grid;grid-template-columns:auto 1fr;gap:8px;font-size:14px}
 .observatory dd{margin:0;text-align:right;color:#dcceff;font-variant-numeric:tabular-nums}
 #room .observatory input[type=range]{height:36px}
+.forecast>span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);line-height:0}
+.forecast+.astro-heading{justify-content:center;gap:18px;font-size:14px}
+.forecast~.sample-plot{margin-top:8px}

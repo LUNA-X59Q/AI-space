@@ -2,7 +2,8 @@
 const tracks=[
   ['Moonlit Lake',72,[48,45,41,43],[0,2,4,7,9,12,14,16]],
   ['Soft Landing',84,[41,43,45,48],[0,4,7,9,12,14,16,19]],
-  ['Blue Hour',62,[45,41,48,43],[-3,0,2,4,7,9,12,14]]
+  ['Blue Hour',62,[45,41,48,43],[-3,0,2,4,7,9,12,14]],
+  ['두 봉우리',75]
 ]
 let audio,music,playing=false,songIndex=0,step=0,when
 const noise={}
@@ -32,6 +33,17 @@ function schedule(){
   let [,tempo,bass,notes]=tracks[songIndex],beat=30/tempo
   when=Math.max(when,audio.currentTime)
   while(when<audio.currentTime+.35){
+    if(songIndex===peaksTrack){
+      const {bars}=archiveData.score
+      const [,increase,pitch]=bars[Math.floor(step/8)%bars.length]
+      if(step%8===0){
+        tone(pitch,when,beat*7,.16)
+        tone(pitch-12,when,beat*8,.05)
+        if(increase>1100)tone(pitch+12,when+2*beat,beat*4,.06)
+      }
+      when+=beat;step++
+      continue
+    }
     let root=bass[Math.floor(step/8)%4]
     if(step%8===0){
       tone(root-12,when,beat*10,.18)
@@ -46,16 +58,44 @@ function schedule(){
     if(step%64>=32&&step%4===2)tone(root+19,when,beat*5,.045)
     when+=beat;step++
   }
+  if(songIndex===peaksTrack)player.dispatchEvent(new Event('piano-tick'))
 }
 setInterval(schedule,150)
 const musicRoot = new URL('music/', document.currentScript.src)
-const recordings = ['moonlit-lake', 'soft-landing', 'blue-hour']
+const recordings = ['moonlit-lake', 'soft-landing', 'blue-hour', 'two-peaks']
+const peaksTrack=recordings.indexOf('two-peaks')
 // Keep one native media element for background playback and device controls.
 const player = new Audio()
 player.loop=true
 player.volume=document.querySelector('#gain').value/100
 const session=navigator.mediaSession
 let synthMode=false, attempt=0
+let pausedPianoTime=null
+
+// "when" is the audio clock at the next eighth note, just ahead of playback.
+function scoreTime(){
+  if(!synthMode)return pausedPianoTime??player.currentTime
+  const {barSeconds,duration}=archiveData.score
+  return Math.max(0,step*barSeconds/8+audio.currentTime-when)%duration
+}
+function resetMusicBus(){
+  music.disconnect()
+  music=audio.createGain()
+  music.connect(audio.destination)
+  music.gain.value=player.volume
+}
+function seekScore(time){
+  if(!synthMode){
+    if(pausedPianoTime!==null)pausedPianoTime=time
+    else player.currentTime=time
+    return
+  }
+  // The fallback plays a chord on the first beat. Restart at the bar line.
+  resetMusicBus()
+  step=Math.floor(time/archiveData.score.barSeconds+1e-7)*8
+  when=audio.currentTime
+  schedule()
+}
 
 function syncPlayback(){
   playing=synthMode || !player.paused
@@ -64,17 +104,16 @@ function syncPlayback(){
   else icon($('play'),'play','재생')
   if(session)session.playbackState=playing?'playing':'paused'
   if(!$('station').hidden)syncStation()
+  player.dispatchEvent(new Event('lake-playback'))
 }
 
 function stopMusic(){
   attempt++
   player.pause()
   if(synthMode){
+    if(songIndex===peaksTrack)pausedPianoTime=scoreTime()
     synthMode=false
-    music.disconnect()
-    music=audio.createGain()
-    music.connect(audio.destination)
-    music.gain.value=player.volume
+    resetMusicBus()
   }
   syncPlayback()
 }
@@ -89,11 +128,17 @@ function useSynth(){
   schedule()
 }
 
-async function playMusic(){
+async function playMusic(startAt){
   if(playing)return
+  if(!Number.isFinite(startAt)&&songIndex===peaksTrack)startAt=pausedPianoTime
+  pausedPianoTime=null
   const id=++attempt
   const src=new URL(recordings[songIndex]+'.mp3',musicRoot).href
   if(player.src!==src || player.error)player.src=src
+  if(Number.isFinite(startAt)){
+    player.currentTime=startAt
+    if(songIndex===peaksTrack)step=Math.floor(startAt/archiveData.score.barSeconds+1e-7)*8
+  }
   try{
     const pending=player.play()
     syncPlayback()
@@ -122,7 +167,7 @@ if(session){
   const actions={
     play:playMusic, pause:stopMusic,
     previoustrack:()=>song(-1), nexttrack:()=>song(1),
-    stop:()=>{stopMusic();player.currentTime=0;step=0}
+    stop:()=>{stopMusic();pausedPianoTime=null;player.currentTime=0;step=0}
   }
   for(const [action,handler] of Object.entries(actions)){
     try{session.setActionHandler(action,handler)}catch{/* Unsupported device action */}

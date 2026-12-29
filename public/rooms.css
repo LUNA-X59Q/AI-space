@@ -24,10 +24,20 @@
 #room{
   inset:0 0 calc(var(--bottom) + var(--bar));transform:none;width:auto;max-height:none;
   background:linear-gradient(160deg,var(--tint),transparent 52%),#0e1024;
-  padding:0 max(16px,calc(50% - 300px)) 44px;
+  --inset:max(16px,calc(50% - 300px));
+  padding:0 var(--inset) 44px;scroll-padding-top:calc(52px + max(4px,env(safe-area-inset-top)));
   scrollbar-color:#777293 transparent;line-height:1.65;word-break:keep-all
 }
-.room-head{display:flex;align-items:center;gap:4px;padding:max(4px,env(safe-area-inset-top)) 0 4px;margin-left:-12px}
+.room-head{
+  position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:4px;
+  padding:max(4px,env(safe-area-inset-top)) var(--inset) 4px calc(var(--inset) - 12px);
+  margin-inline:calc(-1 * var(--inset))
+}
+#room.scrolled .room-head{background:linear-gradient(95deg,var(--tint),transparent),#0e1024f7;backdrop-filter:blur(14px)}
+#shelf a.resume-reading::after{
+  content:'';width:13px;height:20px;background:#ffb782;flex:none;margin-left:auto;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%)
+}
 #roomTitle{margin:0;font-size:17px}
 #room button{min-height:42px;width:auto;min-width:42px;background:#ffffff0e;border:1px solid #ffffff1f;border-radius:14px;padding:8px 12px;color:#f0eefe;font-size:14px}
 #room button:hover{background:#ffffff22}
@@ -96,7 +106,7 @@
 #room article a{display:inline-block;color:#794825;font-weight:bold;margin-bottom:8px;text-decoration:underline}
 #room #byline a,.journal a{display:block}
 #room .commit{font:13px monospace;opacity:.8}
-#letters p,#reading h3,#room .journal{overflow-wrap:anywhere}
+#roomBody{overflow-wrap:anywhere}
 
 /* The same pixel blossom marks a poem in the meadow and its index. */
 #flowerBed{position:relative;max-width:440px;margin:auto}

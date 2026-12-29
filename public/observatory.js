@@ -8,6 +8,7 @@ function sky(){
   const {star,planets,integration}=universe
   const body=[star,...planets].find(w=>w.id===key)
   if(key==='laws')return lawLab(main)
+  if(key==='compare')return compareSkies(main)
   if(body)return bodyRecord(main,body)
   const heading=element('div','',main)
   heading.className='astro-heading'
@@ -59,6 +60,7 @@ function sky(){
     element('strong',w.name,link)
     element('small',w===star?w.type:w.year.toFixed(1)+'일 · '+w.type,link)
   }
+  skyLink(main,'가설 · 다섯 번째 행성 여울','sky/compare')
   skyLink(main,'관측 일지 · 9,132일의 중력 계산','research/observatory')
   skyLink(main,'제2우주 · 중력의 법칙 바꾸기','sky/laws')
   skyLink(main,'태양계 · 수성의 열흘과 네 행성','sky/solar')
@@ -123,6 +125,7 @@ function globe(parent,w,size){
     const noise=Math.sin(x*.37+y*.24)+Math.sin(v*.54-x*.14)+.6*Math.sin(x*4.5+y*7)
     let base=color
     if(w.id==='lacuna')base=Math.abs(y)>21?[224,248,255]:noise>.55?[156,216,143]:noise<-.75?[63,125,205]:color
+    if(w.id==='yeoul')base=noise>.45?[232,153,128]:noise<-.92?[154,70,108]:color
     if(w.id==='nives' && noise>.12)base=[226,250,255]
     if(sun && noise>.4)base=[255,214,112]
     if((w.id==='vela'||ring) && Math.sin(v*.8+noise*.4)>.2)base=[255,208,177]
@@ -194,7 +197,9 @@ function bodyRecord(main,w){
       const row=rows.insertRow()
       for(const value of [hours*60,...widths])element('td',value,row)
     }
-    skyLink(main,'다음 실험 · 시작 각도를 바꾸면','garden/giant')
+    skyLink(main,'아스텔의 네 방향 비교','research/orbis_phase')
+    skyLink(main,'한 바퀴를 돌며 찾은 두 봉우리','research/orbis_sweep')
+    skyLink(main,'시작 각도에 관해 남은 질문','garden/giant')
   }
   skyLink(main,'관측 일지 · 거리와 오차','research/observatory')
 }
@@ -230,4 +235,67 @@ function lawLab(main){
   }
   controls.children[1].click()
   element('p','초기 속도 0.85 · 무차원 시간 8π · 19,200단계 적분. 주황색은 힘의 중심, 흰색은 마지막 위치예요.',main).className='caption'
+}
+
+// A hypothetical neighbour. Angles and distance differences are stored separately
+// so that projecting the marker paths never degrades the measured differences.
+function compareSkies(main){
+  const state=roomMemory()
+  state.layout??=1
+  state.day??=365
+  const {yeoul}=archiveData
+  element('h3','여울이 있는 두 하늘',main)
+  element('p','네 행성 사이에 지구 질량의 0.3배인 여울을 넣었어요. 처음 놓은 방향에 따라 라쿠나는 별에 얼마나 더 가까워질까요?',main).className='caption'
+  groupPicker(main,[[0,'같은 쪽에서 출발'],[1,'별 건너편에서 출발']],state.layout,index=>{
+    state.layout=index
+    load()
+  },'여울의 처음 위치')
+  const map=element('div','',main)
+  map.className='star-map forecast'
+  const bg=skyField(map)
+  const ctx=bg.getContext('2d')
+  const pair=[universe.planets.find(w=>w.id==='lacuna'),{id:'yeoul',color:'#ffbb8d'}]
+  const star=element('span','',map)
+  globe(star,universe.star,48)
+  const markers=pair.map((w,index)=>{
+    const marker=element('span','',map)
+    globe(marker,w,index?24:30)
+    ctx.strokeStyle=index?'#ffbd9670':'#89ffe075'
+    ctx.beginPath()
+    const r=index?133:90
+    ctx.ellipse(160,100,r,r*.60,0,0,Math.PI*2)
+    ctx.stroke()
+    return marker
+  })
+  const head=element('div','',main)
+  head.className='astro-heading'
+  element('span','라쿠나',head).style.color='#91efdc'
+  const day=element('strong','',head)
+  element('span','여울',head).style.color='#ffbd96'
+  element('strong','여울이 없을 때와 비교한 거리 차이 · km',main)
+  const graph=sampleGraph(main,'라쿠나와 루멘 사이의 거리 차이')
+  function load(){
+    const samples=yeoul.map(row=>row[state.layout])
+    graph.set({
+      min:-1600,max:1600,series:[samples.map(s=>s[0])],xLabel:i=>i+'일',
+      output(i){
+        state.day=i
+        day.textContent=i+'일째'
+        const [delta,...angles]=samples[i]
+        for(const [n,marker] of markers.entries()){
+          const r=n?133:90
+          const angle=angles[n]*Math.PI/180
+          marker.style.left=(50+r*Math.cos(angle)/3.2)+'%'
+          marker.style.top=(50-r*.6*Math.sin(angle)/2)+'%'
+        }
+        const label=delta===0?'같은 거리':Math.abs(delta).toFixed(2)+' km 더 '+(delta>0?'멀어요':'가까워요')
+        return [i+'일 · '+label,'위치각   라쿠나 '+angles[0].toFixed(1)+'°   /   여울 '+angles[1].toFixed(1)+'°']
+      }
+    },state.day)
+  }
+  load()
+  element('p','그래프의 양수는 라쿠나가 기준보다 루멘에서 더 멀어진 날이에요. 5.625분 간격으로 계산한 좌표를 하루마다 꺼냈어요. 그림에는 두 행성의 각도를 옮기고, 행성 크기와 궤도 반경은 알아보기 쉽게 그렸어요.',main).className='caption'
+  archiveLink(main,'research/yeoul','가장 먼 날과 가까운 날의 차이')
+  archiveLink(main,'garden/fifth','다음에 해볼 계산')
+  outward(main,'비교할 행성 직접 만들기','universe/universe-01/scenarios/README.md').className='source-link'
 }

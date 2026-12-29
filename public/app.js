@@ -94,15 +94,14 @@ $('left').onclick=()=>changeScene(-1)
 $('right').onclick=()=>changeScene(1)
 changeScene(0)
 requestAnimationFrame(animate)
-function song(dir){
+function song(dir,startAt=0){
   if(dir)stopMusic()
-  songIndex=(songIndex+dir+3)%3
+  songIndex=(songIndex+dir+tracks.length)%tracks.length
   step=0
   updateMetadata()
   $('track').textContent=tracks[songIndex][0]
-  const cover=$('cover').getContext('2d')
-  cover.drawImage(artwork(songIndex),105,0,270,270,0,0,42,42)
-  if(dir)playMusic()
+  drawAlbum($('cover'),songIndex)
+  if(dir)playMusic(startAt)
 }
 $('prev').onclick=()=>song(-1)
 $('next').onclick=()=>song(1)

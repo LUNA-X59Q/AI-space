@@ -31,7 +31,7 @@ document.addEventListener('keydown',e=>{
   }
 })
 
-const descriptions=['달빛 아래의 피아노','노을빛 재즈 기타','새벽의 앰비언트']
+const descriptions=['달빛 아래의 피아노','노을빛 재즈 기타','새벽의 앰비언트','오르비스의 궤도를 옮긴 곡']
 const rows=tracks.map(([name],i)=>{
   const row=document.createElement('button')
   row.innerHTML='<canvas width="96" height="96"></canvas><span></span><i></i>'
@@ -54,7 +54,7 @@ function syncStation(){
     row.setAttribute('aria-pressed',String(selected))
     const picture=row.querySelector('canvas')
     if(!picture.dataset.drawn){
-      picture.getContext('2d').drawImage(artwork(i),105,0,270,270,0,0,96,96)
+      drawAlbum(picture,i)
       picture.dataset.drawn='true'
     }
     const active=selected && playing
@@ -67,14 +67,20 @@ function formatTime(seconds){
 }
 function updatePosition(){
   if(currentView!=='radio')return
-  const ready=!synthMode && Number.isFinite(player.duration)
+  const piano=songIndex===peaksTrack && (synthMode||pausedPianoTime!==null)
+  const ready=piano||(!synthMode && Number.isFinite(player.duration))
   $('seek').disabled=!ready
-  $('seek').max=ready?player.duration:64
-  $('seek').value=ready?player.currentTime:0
+  $('seek').max=piano?archiveData.score.duration:ready?player.duration:64
+  $('seek').value=piano?scoreTime():ready?player.currentTime:0
   $('elapsed').textContent=formatTime(+$('seek').value)
-  $('length').textContent=synthMode?'∞':formatTime(+$('seek').max)
+  $('length').textContent=synthMode&&!piano?'∞':formatTime(+$('seek').max)
 }
-$('seek').oninput=()=>{player.currentTime=+$('seek').value}
+$('seek').oninput=()=>{
+  if(songIndex===peaksTrack)seekScore(+$('seek').value)
+  else player.currentTime=+$('seek').value
+  updatePosition()
+}
 player.addEventListener('timeupdate',updatePosition)
+player.addEventListener('piano-tick',updatePosition)
 player.addEventListener('durationchange',updatePosition)
 song(0)

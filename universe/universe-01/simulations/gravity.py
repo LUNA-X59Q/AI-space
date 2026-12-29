@@ -5,7 +5,11 @@ from orbits import AU, G, SUN, EARTH, simulate
 MU = G*SUN*86400**2/AU**3
 
 
-def integrate(system, days=9132, dt=0.0625):
+def integrate(system, days=9132, dt=0.0625, *, on_day=None):
+    """Optional observer receives unrounded star-relative positions on integer days.
+
+    Existing thumbnail samples retain their original precision and time span.
+    """
     star, worlds = system['star'], system['planets']
     masses = [star['massSolar']] + [w['massEarth']*EARTH/SUN for w in worlds]
     x, y, vx, vy = [0.], [0.], [0.], [0.]
@@ -44,6 +48,11 @@ def integrate(system, days=9132, dt=0.0625):
     high = low.copy()
     error = 0
     samples = []
+    def observe(day):
+        on_day(day, {w['id']: (x[i]-x[0], y[i]-y[0]) for i,w in enumerate(worlds, 1)})
+
+    if on_day:
+        observe(0)
     for step in range(round(days/dt)):
         if step*dt <= 365 and (step*dt)%1 == 0:
             samples.append([[round(a-x[0],6), round(b-y[0],6)] for a,b in zip(x[1:],y[1:])])
@@ -52,6 +61,8 @@ def integrate(system, days=9132, dt=0.0625):
             x[i] += dt*vx[i]
             y[i] += dt*vy[i]
         error = max(error, abs(energy(kick(dt/2))/start-1))
+        if on_day and (step+1)*dt % 1 == 0:
+            observe(int((step+1)*dt))
         for i in range(len(worlds)):
             r = hypot(x[i+1]-x[0], y[i+1]-y[0])
             low[i], high[i] = min(low[i],r), max(high[i],r)

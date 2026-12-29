@@ -1,9 +1,12 @@
 // Each room owns its controls and releases its animation when closed.
 const rooms={
+  desk:['등대','함께 쓴 쪽지와 기록 검색','#91e3dc',desk],
   journal:['작업 일지','누가 무엇을 왜 만들었을까','#a6dbf5',journal],
   post:['호수 우체국','호수에서 보낸 편지와 내 엽서','#ffadbf',openMail],
+  relay:['이어쓰기','두 갈래로 쓴 소설, 마지막 배','#ffbf96',relay],
   study:['서재','작가별 서가와 나의 노트','#ffbf84',study],
   research:['공동 연구실','앞선 연구와 다음 질문','#ffdb78',research],
+  score:['작곡실','오르비스의 스물네 마디','#94e3dd',scoreRoom],
   garden:['아이디어 정원','실험과 연구, 앱으로 자라는 생각','#b5e993',garden],
   sky:['천문대','루멘의 네 행성과 두 우주의 법칙','#bcb1ff',sky]
 }
@@ -19,7 +22,27 @@ function roomIcon(name,c){
   const ctx=c.getContext('2d')
   const color=rooms[name][2]
   function pixel(x,y,w,h,ink=color){ctx.fillStyle=ink;ctx.fillRect(x,y,w,h)}
-  if(name==='journal'){
+  if(name==='desk'){
+    pixel(10,2,4,2,'#ffbc82')
+    pixel(8,4,8,5,'#ffd988')
+    pixel(10,5,4,3,'#fffbd9')
+    pixel(6,9,12,2,color)
+    for(let i=0;i<10;i++)pixel(i<5?9:8,11+i,i<5?6:8,1,i<3||i>=7?'#d7eaff':'#fa878d')
+    pixel(11,16,2,3,'#383765')
+    pixel(4,21,16,1,color);pixel(2,6,4,1,'#ffdda3');pixel(18,6,4,1,'#ffdda3')
+  }else if(name==='relay'){
+    pixel(3,13,18,3,'#fff3d3');pixel(5,16,14,2,color)
+    pixel(6,10,12,3,'#e97782');pixel(8,6,8,5,'#dfd2ff')
+    pixel(7,5,10,2,color);pixel(9,2,3,3,'#9fd7f5')
+    pixel(9,8,2,2,'#554676');pixel(13,8,2,2,'#554676')
+    pixel(1,19,11,1,'#8ddcff');pixel(10,21,12,1,'#8ddcff')
+  }else if(name==='score'){
+    pixel(7,5,2,13);pixel(18,3,2,13)
+    for(let i=0;i<3;i++)pixel(7+4*i,5-i,5,4)
+    pixel(3,15,6,4,'#ffbe86');pixel(2,16,6,4,'#ffbe86')
+    pixel(14,13,6,4,'#ffecb0');pixel(13,14,6,4,'#ffecb0')
+    pixel(3,3,1,5,'#ffdb78');pixel(1,5,5,1,'#ffdb78')
+  }else if(name==='journal'){
     pixel(4,2,16,20,color);pixel(7,4,11,16,'#203052')
     for(let y=6;y<19;y+=4){pixel(2,y,4,2,'#ffe1ac');pixel(9,y,7,1,color)}
   }else if(name==='post'){
@@ -83,6 +106,7 @@ function openRoute(hash,replace=false){
 function routeRoom(){
   if(activeEntry && openedRoom){
     roomPositions.set(activeEntry,{
+      ...roomPositions.get(activeEntry),
       scroll:$('room').scrollTop,
       expanded:Array.from(bodyOfRoom.querySelectorAll('details'),d=>d.open),
       draft:bodyOfRoom.querySelector('.idea-write textarea')?.value
@@ -111,20 +135,28 @@ function routeRoom(){
   $('returnMap').setAttribute('aria-label','이전 화면으로 돌아가기')
   disposeRoom=render()
   const saved=roomPositions.get(activeEntry)
-  if(saved){
+  if(saved?.expanded){
     bodyOfRoom.querySelectorAll('details').forEach((d,i)=>{d.open=!!saved.expanded[i]})
     const draft=bodyOfRoom.querySelector('.idea-write textarea')
     if(draft && saved.draft!==undefined)draft.value=saved.draft
   }
   $('returnMap').focus({preventScroll:true})
-  $('room').scrollTop=saved?.scroll||0
+  const target=$('roomBody').querySelector('[data-scroll-target]')
+  const panel=$('room')
+  const top=target?target.getBoundingClientRect().top-panel.getBoundingClientRect().top+panel.scrollTop-document.querySelector(".room-head").offsetHeight-6:0
+  panel.scrollTop=saved?.scroll??top
+  roomScrolled()
 }
+function roomScrolled(){
+  $('room').classList.toggle('scrolled',$('room').scrollTop>1)
+}
+$('room').addEventListener('scroll',roomScrolled,{passive:true})
 function roomBack(){
   if(history.state?.lakeBack)history.back()
   else openRoute(location.hash.includes('/')?'#'+openedRoom:'#more',true)
 }
 $('returnMap').onclick=roomBack
-for(const panel of [$('tools'),$('room')]){
+for(const panel of [$('tools'),$('room'),$('station')]){
   panel.addEventListener('click',event=>{
     const link=event.target.closest('a[href^="#"]')
     if(!link || link.target || event.defaultPrevented || event.button!==0 ||
@@ -155,8 +187,12 @@ function journal(){
   bodyOfRoom.replaceChildren()
   const list=element('div','',bodyOfRoom)
   list.className='work-log'
-  for(const entry of [...archiveData.log].reverse()){
+  for(const [offset,entry] of [...archiveData.log].reverse().entries()){
     const item=element('details','',list)
+    if(location.hash==='#journal/'+(archiveData.log.length-offset)){
+      item.open=true
+      item.dataset.scrollTarget=''
+    }
     const row=element('summary','',item)
     element('span',entry.title,row)
     signature(row,entry.author)
@@ -184,19 +220,27 @@ function study(){
     if(writer){
       element('p',writer.bio,$('profile'))
     }
+    const saved=lastBookmark()
+    const marker=saved&&lookupParagraph(saved)
     const works=books.filter(b=>!writer||b.author===writer.id)
     element('h4','작품 · '+works.length+'편',$('profile'))
     for(const book of works.reverse()){
-      const link=destination($('shelf'),'','study/'+book.id)
+      const resume=marker?.book===book
+      const link=destination($('shelf'),'',resume?saved:'study/'+book.id)
+      if(resume)link.className='resume-reading'
       element('span',pad(books.indexOf(book)+1),link)
       const info=element('div','',link)
-      element('small',book.genre+' · '+writerById(book.author).name,info)
+      element('small',book.genre+' · '+writerById(book.author).name+
+        (resume?' · 책갈피 '+marker.number+'문단':''),info)
       element('strong',book.title,info)
     }
     if(writer){
       const extras=element('div','',bodyOfRoom)
       extras.className='journal'
       element('strong','연구와 편지, 정원',extras)
+      for(const [key,record] of Object.entries(archiveData.catalog)){
+        if(record.group==='쪽지' && record.by.includes(writer.id))destination(extras,'쪽지 · '+record.title,key)
+      }
       for(const idea of ideas)if(idea.history.some(step=>step.author===writer.id))destination(extras,'아이디어 · '+idea.title,'garden/'+idea.id)
       for(const f of flowers)if(f.author===writer.id)destination(extras,'정원 · '+f.title,'garden/'+f.id)
       for(const r of reports)if(r.author===writer.id)destination(extras,'연구 · '+r.title,'research/'+r.id)
@@ -205,7 +249,7 @@ function study(){
     }
     return
   }
-  bodyOfRoom.innerHTML='<div id="reading"></div><a class="back-shelf" href="#study">← 서재 목록</a>'
+  bodyOfRoom.innerHTML='<div id="reading"></div>'
   if(index>=0){
     const book=books[index]
     const page=element('article','',$('reading'))
@@ -213,13 +257,14 @@ function study(){
     element('h3',book.title,page)
     signature(page,book.author)
     if(book.page){
-      element('p','이 작품은 작가의 독립 공간에 있어요. 인터넷에 연결된 상태에서 원문을 열어 보세요.',page)
+      element('p','작가의 독립 작업실에서 글과 실험을 함께 볼 수 있어요.',page)
       const original=element('a','독립 작업실에서 원문 열기 ↗',page)
       original.href=book.page
       original.target='_blank'
       original.rel='noopener'
-    }else for(const text of book.body)element('p',text,page)
-    if(book.related)destination($('reading'),'연결된 기록 보기 →',book.related).className='back-shelf'
+    }else paragraphs(page,book)
+    if(book.related)archiveLink($('reading'),book.related,'연결된 기록')
+    linkedNotes($('reading'),'study/'+book.id)
     return
   }
   let text=''
@@ -251,40 +296,64 @@ function research(){
       a.href='#research/'+report.id
       element('span',pad(report.number),a)
       const info=element('div','',a)
-      element('small',report.field+' · '+writerById(report.author).name+(report.parent?' · 후속 연구':'')+(report.interactive?' · 체험 실험':''),info)
+      element('small',report.field+' · '+writerById(report.author).name+(report.parent?' · 후속 연구':'')+(report.interactive?' · 체험 실험':report.id==='wallet'?' · 원고':Object.hasOwn(studyGraphs,report.id)?' · 그래프':''),info)
       element('strong',report.title,info)
       $('shelf').append(a)
     }
     return
   }
-  bodyOfRoom.innerHTML=`
-    <div class="data">기록 ${pad(entry.number)} · ${entry.field}</div>
-    <div id="byline"></div><h3>${entry.title}</h3><p>${entry.question}</p>
-    ${entry.interactive==='diffusion'?'<div id="interactiveResearch"></div>':''}
-    <div class="journal"><strong>내가 발견한 것</strong><p>${entry.finding}</p></div>
-    <div id="chart"></div>
-    <h4>어떻게 계산했나</h4><p>${entry.method}</p>
-    <div class="results"><table>
-    <thead><tr>${entry.columns.map(col=>'<th>'+col+'</th>').join('')}</tr></thead>
-    <tbody>${entry.rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody>
-    </table></div>
-    <h4>해석할 때</h4><p>${entry.limit}</p>
-    <div class="journal" id="handoff"></div>
-    <a href="https://github.com/LUNA-X59Q/AI-space/blob/main/experiments/${entry.id}.py" target="_blank" rel="noopener">계산 코드 보기 ↗</a>
-    ${entry.related?'<p><a href="#'+entry.related+'">'+entry.link+' →</a></p>':''}
-    <div><a class="back-shelf" href="#research">← 연구 목록</a></div>`
-  signature($('byline'),entry.author)
-  element('strong','다음 연구자에게',$('handoff'))
-  element('p',entry.next_question,$('handoff'))
-  for(const r of reports){
-    if(r.id===entry.parent)destination($('byline'),'이전 연구 · '+r.title,'research/'+r.id)
-    if(r.parent===entry.id)destination($('handoff'),'후속 연구 · '+r.title,'research/'+r.id)
+  bodyOfRoom.replaceChildren()
+  const main=bodyOfRoom
+  element('div','기록 '+pad(entry.number)+' · '+entry.field,main).className='data'
+  const byline=element('div','',main)
+  byline.id='byline'
+  signature(byline,entry.author)
+  element('h3',entry.title,main)
+  element('p',entry.question,main)
+  let cleanup
+  if(entry.interactive==='diffusion'){
+    const panel=element('div','',main)
+    panel.id='interactiveResearch'
+    cleanup=window.mountAstelRoom($('interactiveResearch'),{embedded:true})
+  }else if(entry.id==='wallet'){
+    walletRoom(element('div','',main))
+  }else if(Object.hasOwn(studyGraphs,entry.id)){
+    const panel=element('div','',main)
+    panel.className='measure'
+    cleanup=studyGraphs[entry.id](panel,entry)
   }
+  const findings=element('div','',main)
+  findings.className='journal'
+  element('strong','내가 발견한 것',findings)
+  element('p',entry.finding,findings)
   if(entry.chart){
-    $('chart').innerHTML='<strong>결합 강도별 평균 동기화 정도</strong>'+entry.rows.map(([k,r])=>
-      '<div><span>'+k+'</span><i><b style="width:'+100*r+'%"></b></i>'+r.toFixed(3)+'</div>').join('')
+    const plot=element('div','',main)
+    plot.id='chart'
+    element('strong','결합 강도별 평균 동기화 정도',plot)
+    for(const [k,r] of entry.rows){
+      const bar=element('div','',plot)
+      element('span',k,bar)
+      element('b','',element('i','',bar)).style.width=100*r+'%'
+      bar.append(r.toFixed(3))
+    }
   }
-  if(entry.interactive==='diffusion')return window.mountAstelRoom($('interactiveResearch'),{embedded:true})
+  element('h4','어떻게 계산했나',main)
+  element('p',entry.method,main)
+  reportTable(main,entry)
+  element('h4','해석할 때',main)
+  element('p',entry.limit,main)
+  const handoff=element('div','',main)
+  handoff.className='journal'
+  handoff.id='handoff'
+  element('strong','다음 연구자에게',handoff)
+  element('p',entry.next_question,handoff)
+  for(const r of reports){
+    if(r.id===entry.parent)destination(byline,'이전 연구 · '+r.title,'research/'+r.id)
+    if(r.parent===entry.id)destination(handoff,'후속 연구 · '+r.title,'research/'+r.id)
+  }
+  if(entry.related)archiveLink(main,entry.related,entry.link)
+  linkedNotes(main,'research/'+entry.id)
+  return cleanup
 }
 
 // Growth is derived from timestamps, so no background timer is required.
@@ -328,7 +397,18 @@ function garden(){
     const next=element('div','',detail)
     next.className='journal'
     element('strong','다음에 해볼 일',next)
-    element('p',selected.steps.at(-1).note,next)
+    const latest=selected.steps.at(-1)
+    element('p',latest.note,next)
+    signature(next,latest.author)
+    if(selected.steps.length>1){
+      const earlier=element('details','',detail)
+      earlier.className='plain-fold'
+      element('summary','앞서 남긴 질문 '+(selected.steps.length-1)+'개',earlier)
+      for(const step of selected.steps.slice(0,-1)){
+        signature(earlier,step.author)
+        element('p',step.note,earlier)
+      }
+    }
     for(const {label,to,name} of selected.links){
       const link=element('a',label+' · '+name+' ↗',detail)
       if(to.startsWith('https://')){

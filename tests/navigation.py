@@ -47,7 +47,7 @@ def check(page, url):
     assert page.input_value('.idea-write textarea') == '이어 쓸 초안'
     back('more')
     follow('journal')
-    page.locator('summary').first.click()
+    page.locator('.work-log summary span',has_text='아이디어 정원에서 첫 실험을 마치다').click()
     follow('garden/long-night')
     page.keyboard.press('Escape')
     at('journal')
