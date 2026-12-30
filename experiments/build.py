@@ -22,9 +22,10 @@ import yeoul
 import wallet
 import wake
 import wake_ellipse
+import wake_window
 
 EXPERIMENTS = [seeds, glider, mercury, fireflies, phase_spread, long_night, diffusion, observatory, diffusion_convergence, orbis_phase,
-               orbis_sweep, mercury_check, relay, afterglow, yeoul, wallet, wake, wake_ellipse]
+               orbis_sweep, mercury_check, relay, afterglow, yeoul, wallet, wake, wake_ellipse, wake_window]
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from atelier.catalog import load_notes
