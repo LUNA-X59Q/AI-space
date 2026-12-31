@@ -1,6 +1,6 @@
 // Bump the version whenever the cached app shell changes.
 const prefix = 'ai-space-lake-'
-const version = prefix + 'v26'
+const version = prefix + 'v27'
 const root = self.registration.scope
 const files = [
   'public/films/pixel.js', 'public/films/water.js', 'public/films/hands.js', 'public/films/player.js',
