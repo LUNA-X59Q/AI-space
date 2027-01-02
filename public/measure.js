@@ -236,7 +236,40 @@ function nightGraph(root){
   load()
   return stop
 }
-const studyGraphs={orbis_sweep:orbisGraph,mercury_check:mercuryGraph,afterglow:nightGraph,wake:wakeGraph}
+// Same physical scale in every panel; negative mass is never rendered as positive ink.
+function inkDropGraph(root,entry){
+  element('strong','같은 시각 · 같은 격자 · 서로 다른 잉크 자국',root)
+  const grid=element('div','',root)
+  grid.className='ink-plates'
+  const background=[20,24,45], positive=[142,231,221], negative=[255,123,111]
+  for(const plate of entry.plates){
+    const card=element('div','',grid)
+    element('strong',plate.name,card)
+    const canvas=element('canvas','',card)
+    canvas.width=canvas.height=plate.size
+    canvas.setAttribute('role','img')
+    canvas.setAttribute('aria-label',plate.name+' · 중앙 질량 '+plate.center+' · 시간 오차 '+plate.error)
+    const ctx=canvas.getContext('2d')
+    const image=ctx.createImageData(plate.size,plate.size)
+    for(const [i,v] of plate.values.entries()){
+      const target=v<0?negative:positive
+      const weight=Math.sqrt(Math.min(1,Math.abs(v)/(v<0?.82:.02)))
+      for(let c=0;c<3;c++)image.data[4*i+c]=Math.round(background[c]+weight*(target[c]-background[c]))
+      image.data[4*i+3]=255
+    }
+    ctx.putImageData(image,0,0)
+    element('small','중앙 '+plate.center.toFixed(6)+' · L1 '+plate.error.toFixed(6),card)
+  }
+  const legend=element('div','',root)
+  legend.className='ink-legend'
+  element('span','−0.82',legend)
+  element('i','',legend)
+  element('span','0',legend)
+  element('i','',legend)
+  element('span','+0.02',legend)
+  element('p','중앙 25×25칸을 확대했어요. 붉은빛은 음수 질량, 청록빛은 양수 질량, 어두운 칸은 0에 가까워요. 모든 패널에 같은 제곱근 색 척도를 적용했고 +0.02 이상은 같은 청록색으로 표시해요. 표의 질량과 오차는 전체 격자에서 잘라내지 않고 계산했어요.',root).className='caption'
+}
+const studyGraphs={orbis_sweep:orbisGraph,mercury_check:mercuryGraph,afterglow:nightGraph,wake:wakeGraph,ink_drop:inkDropGraph}
 function reportTable(parent,entry){
   const results=element('div','',parent)
   results.className='results'
