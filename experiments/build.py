@@ -27,9 +27,10 @@ import wake_width
 import wake_taper
 import wake_consensus
 import wake_ridges
+import diffusion_modes
 
 EXPERIMENTS = [seeds, glider, mercury, fireflies, phase_spread, long_night, diffusion, observatory, diffusion_convergence, orbis_phase,
-               orbis_sweep, mercury_check, relay, afterglow, yeoul, wallet, wake, wake_ellipse, wake_window, wake_width, wake_taper, wake_consensus, wake_ridges]
+               orbis_sweep, mercury_check, relay, afterglow, yeoul, wallet, wake, wake_ellipse, wake_window, wake_width, wake_taper, wake_consensus, wake_ridges, diffusion_modes]
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from atelier.catalog import load_notes
